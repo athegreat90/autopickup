@@ -128,12 +128,3 @@ jobs:
           set -euo pipefail
           gh release create "$VERSION" release-jars/*.jar --repo "$GITHUB_REPOSITORY" \
             --target "$SHA" --title "$VERSION" --generate-notes
-
-  publish:
-    needs: [version, release]
-    permissions:
-      contents: read
-    uses: ./.github/workflows/publish.yml
-    with:
-      tag_name: ${{ needs.version.outputs.tag }}
-    secrets: inherit

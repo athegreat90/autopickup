@@ -125,3 +125,7 @@ publishing) are superseded by this work and get rewritten in the documentation p
   is updated under `[Unreleased]` with every phase. Baseline numbers are in `docs/BASELINE.md`.
 - Hypothesis to verify in Phase 2: `PickupEvents` discards the item entity when `Inventory.add` returns `true`,
   but vanilla returns `true` on partial insertion too, which would destroy the remainder.
+- Phase 1: Modrinth publishing removed (`publish.yml`, `mc-publish`, `publish` job in `release.yml`). GitHub Releases
+  is the only distribution channel; no CurseForge/Maven. `repo.nyon.dev` stays: it resolves KotlinLangForge for
+  compilation, unrelated to publishing. Remote cleanup left to the owner: secret `MODRINTH_TOKEN`, Modrinth project
+  `kwPeYwav`. Installation docs now point to GitHub Releases and list KotlinLangForge as required.

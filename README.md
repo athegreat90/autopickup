@@ -15,9 +15,10 @@ Pickup logic runs on **dedicated servers only**. Players do not need the mod ins
 
 ## Installation
 
-1. Build the mod (see below) or download the jar.
-2. Place the jar in your server's `mods/` folder.
-3. Start the server. The config file is generated on first launch.
+1. Download the jar from [GitHub Releases](https://github.com/athegreat90/autopickup/releases) or build it (see below).
+2. Install [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) in the same `mods/` folder (required).
+3. Place the jar in your server's `mods/` folder.
+4. Start the server. The config file is generated on first launch.
 
 ## Configuration
 
@@ -42,23 +43,16 @@ Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` elsewhere):
 - `gradlew --refresh-dependencies` — refresh the dependency cache if your IDE reports missing libraries.
 - `gradlew clean` — reset build outputs without touching source.
 
-## Publishing
+## Distribution
+
+GitHub Releases is the only official distribution channel:
+https://github.com/athegreat90/autopickup/releases
 
 Every push to the default branch (`main`) that changes `src/**`, `build.gradle` or `gradle.properties` builds the
-mod, creates a [GitHub Release](../../releases) and uploads the jar to
-[Modrinth](https://modrinth.com/project/autopickup-athegreat90) via `.github/workflows/release.yml` and
-`.github/workflows/publish.yml`. `main` is protected, so nothing is committed back: `mod_version` in
-`gradle.properties` is the base version, and the release number is the patch after the highest existing
-`MAJOR.MINOR.*` tag, passed to Gradle as `-Pmod_version`. To release a new minor/major version, set `mod_version`
-to an unreleased version in a pull request; it is released as is. Publishing a GitHub Release by hand also
-publishes it to Modrinth.
-
-- The jar is built once, after the version bump, attached to the GitHub Release, and that same file is uploaded to
-  Modrinth. A version that already exists on Modrinth is rejected before upload.
-- The release's tag name and title become the Modrinth version number and name.
-- The release body is reused as the Modrinth changelog.
-- Marking the GitHub Release as a **pre-release** publishes it to Modrinth as a `beta` version; otherwise it
-  publishes as `release`.
+mod and creates a GitHub Release with the jar via `.github/workflows/release.yml`. `main` is protected, so nothing
+is committed back: `mod_version` in `gradle.properties` is the base version, and the release number is the patch
+after the highest existing `MAJOR.MINOR.*` tag, passed to Gradle as `-Pmod_version`. To release a new minor/major
+version, set `mod_version` to an unreleased version in a pull request; it is released as is.
 
 ## Mapping names
 

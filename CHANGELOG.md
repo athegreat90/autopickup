@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Removed
+- Modrinth publishing: `publish.yml`, the `mc-publish` action and the `publish` job of the release workflow.
+  GitHub Releases is now the only distribution channel.
+
 ### Added
 - This changelog, reconstructed from the git history and tags.
 - `docs/BASELINE.md` with the build, test and CI measurements taken before the 4.0 work.
