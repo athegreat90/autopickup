@@ -265,13 +265,20 @@ object AutoPickupGameTests {
     }
 
     private fun directExperienceDisabled(helper: GameTestHelper) {
-        withMode(PickupMode.DIRECT) {
-            val player = survivalPlayer(helper)
-            val event = blockDrops(helper, player, 10)
+        // Pin the precondition: the run config on a developer machine may have the option switched on.
+        val previous = ModConfig.cachedDirectBlockExperience
+        ModConfig.cachedDirectBlockExperience = false
+        try {
+            withMode(PickupMode.DIRECT) {
+                val player = survivalPlayer(helper)
+                val event = blockDrops(helper, player, 10)
 
-            DirectPickupEvents.onBlockDrops(event)
+                DirectPickupEvents.onBlockDrops(event)
 
-            check(helper, event.droppedExperience == 10 && player.totalExperience == 0, "experience must stay with the world by default")
+                check(helper, event.droppedExperience == 10 && player.totalExperience == 0, "experience must stay with the world when the option is off")
+            }
+        } finally {
+            ModConfig.cachedDirectBlockExperience = previous
         }
         helper.succeed()
     }

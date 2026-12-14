@@ -235,3 +235,7 @@ the per-slice approach to inserting items); the sections above were brought up t
 - Decision (owner): exclude `.github/workflows` from Sonar. `sonar.sources` is now `src/main/kotlin` only. Reason: the 98
   open smells were all yaml style rules (80 columns on SHA-pinned `uses:` lines, `on:` flagged as truthy) that cannot or
   should not be fixed; actionlint remains the workflow linter. Tradeoff: Sonar no longer sees workflow content.
+- GameTests after F4: 13/13 pass (2m18s) once fixed. First run failed 1/13, `direct_block_experience_is_untouched_when_disabled`,
+  because `runGameTestServer` loads the dev `run/config/autopickup/autopickup-server.toml` (where manual QA set
+  `direct_block_experience = true`). Not a mod regression: the test relied on the default. It now pins the option and restores
+  it. Lesson: GameTests and manual QA share `run/config`, so tests must set their own preconditions.
