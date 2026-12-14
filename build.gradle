@@ -53,6 +53,23 @@ neoForge {
     // These can be tweaked, removed, or duplicated as needed.
     runs {
 
+        // Dev client (offline user "Dev"). clientConnect joins a local dedicated server on localhost:25565.
+        client {
+            client()
+        }
+
+        clientConnect {
+            client()
+            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565'
+        }
+
+        // Second player for multiplayer QA: its own game directory and the offline user "Dev2".
+        clientConnect2 {
+            client()
+            gameDirectory = file('run2')
+            programArguments.addAll '--username', 'Dev2', '--quickPlayMultiplayer', 'localhost:25565'
+        }
+
         server {
             server()
             programArgument '--nogui'

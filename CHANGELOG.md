@@ -24,6 +24,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Real-gameplay smoke tests of the 4.0.0 jar on Minecraft 26.1.2 (NeoForge 26.1.2.109) and 26.2 (NeoForge 26.2.0.95) with a
   client of each version; scenario `.qa/scenarios/AP-VERSION-SMOKE.md`, daemon `.qa/scripts/serverd.py`.
+- Multiplayer QA with two real clients (`Dev`, `Dev2`) on one server: `.qa/scripts/mp_test.py` (console-driven, six checks) and the
+  `clientConnect2` run configuration (own game directory `run2/`, user `Dev2`).
 - Compatibility check scripts (`.qa/scripts/runserver.py`, `.qa/scripts/linkcheck.py`): boot a NeoForge dedicated server with the
   built jar and verify statically that every referenced Minecraft/NeoForge member exists in that version.
 

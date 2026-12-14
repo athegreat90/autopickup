@@ -291,3 +291,13 @@ the per-slice approach to inserting items); the sections above were brought up t
   unit test hard-coded `Type.LOCAL`, which does not exist on 26.1.2 (COMMON there) and broke test compilation for that version; it now
   checks the name against LOCAL/COMMON. The by-name selection in main code compiled and booted on 26.1.2 as designed. (2) Three gamerule names
   changed in 26.x; irrelevant here. Not covered: other builds in the range, the other scenarios on those versions.
+- Multiplayer: PASS (6/6, 26.3, two real clients, MAGNET, range 8). Checks: 40 items shared between two players are all collected
+  (12+28, none lost, none duplicated); a player who opted out gets nothing while the other gets all 20; both opted out leaves all 9 on
+  the ground; an item THROWN by Dev stays untouched for ~2 s and is collected by ~10 s (drop protection applies to everyone); an item
+  whose pickup target is Dev goes only to Dev even with Dev2 closer. Driven through the server console (no desktop control), evidence
+  in `.qa/evidence/AP-MULTIPLAYER/` (report JSON + transcript, git-ignored). Lessons: (1) NBT `Owner` on an ItemEntity is the pickup
+  TARGET and `Thrower` is the thrower (checked in the 26.3 source); my first M4 used `Owner` and wrongly looked like a bug. (2) A stray
+  chicken egg polluted an "any item left" check; checks now filter on sand. (3) A scratch server dir can carry an old `whitelist.json`
+  with `white-list=true`; `whitelist add` in offline mode resolved a real Mojang account, so turn the whitelist off instead.
+  (4) A second client in a fresh game dir needs the first client's `options.txt` copied or it stalls at resource load. Not covered:
+  more than two players, 26.1.2/26.2 multiplayer, latency/packet loss.
