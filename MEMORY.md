@@ -273,3 +273,9 @@ the per-slice approach to inserting items); the sections above were brought up t
   (about 9 ms at 1024 with the mod off). Spark was not used (no 26.x build verified). Limits: samples are few (17 at most), blacklisted items
   only, one player, line of sight off. The console `Count:` text is blank in the server log, so item counts were checked
   through the `Killed N entities` lines instead.
+- AP-RECONNECT (A then B): PASS, validated. No menu clicks needed: `runClientConnect` auto-joins on launch, so closing the client
+  process (found by its window title, `Get-Process` MainWindowTitle like 'Minecraft*') and launching a new one is a real new
+  session on the running server. Part A opted out (sand stayed on the ground); after the new session the first
+  `/autopickup status` said "Auto pickup is off (mode DIRECT)." and the sand still stayed on the ground; `/autopickup on` then made the
+  pickup work again. This is a reconnect, not a server restart (that persistence was proven manually earlier). Gotcha: client and server
+  share `run/logs/latest.log`, a new client rotates it, so a monitor grepping that file for the server's join line can miss it.
