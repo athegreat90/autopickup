@@ -210,3 +210,7 @@ the per-slice approach to inserting items); the sections above were brought up t
   `yaml:*` style rules on the workflow files (69 line length, 18 comment spacing, 4 document-start, 4 `on:` truthy,
   2 empty-values, 1 newline). Not suppressed or excluded; deciding between excluding `.github/workflows` from
   `sonar.sources` (actionlint already covers them) and reformatting is left to the owner.
+- F4 fixed: the config type was `Type.entries.firstOrNull()` (enum position). FML 12 renamed the enum to LOCAL, CLIENT,
+  SYNCED, STARTUP (it was COMMON, CLIENT, SERVER, STARTUP). The first entry happens to be LOCAL, so runtime behaviour is
+  unchanged; it is now selected by name (`ServerAutoPickupMod.configType()`, LOCAL or COMMON). SYNCED is wrong here: it
+  would push the config to clients that do not have this server-side mod. Pinned by a unit test.

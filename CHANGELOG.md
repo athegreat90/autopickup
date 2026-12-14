@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Autonomous runtime testing policy (`docs/qa/AUTONOMOUS_RUNTIME_TESTING.md`), a Windows control script for the
   Minecraft client (`.qa/scripts/mcctl.py`) and a QA report schema. Development tooling only; nothing changes in the mod.
 
+### Fixed
+- The server config is now registered with an explicit config type chosen by name instead of the first entry of the
+  `ModConfig.Type` enum, which is not a contract. No behaviour change on 26.3.
+
 ## [4.0.0] - 2026-12-14
 
 Major release: new configuration keys, three collection modes and commands. Existing 3.x configs keep working
