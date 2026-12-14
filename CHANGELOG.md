@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Autonomous runtime testing policy (`docs/qa/AUTONOMOUS_RUNTIME_TESTING.md`), a Windows control script for the
   Minecraft client (`.qa/scripts/mcctl.py`) and a QA report schema. Development tooling only; nothing changes in the mod.
 
+- Unit tests for the MAGNET guard paths and orb collection (non-server players, DIRECT mode, off-interval ticks, orb budget):
+  `PickupEvents` is at 34 of 34 lines and 37 of 44 branches.
 - Unit tests for the DIRECT guard paths (dead, spectator, fake and opted-out players, master switch, experience options, killer
   types, pickup sound): `DirectPickupEvents` branches 34 of 52 -> 48 of 52 covered.
 - Unit tests for the `/autopickup` command (status, on, off, toggle, locked by the server, master switch off): the

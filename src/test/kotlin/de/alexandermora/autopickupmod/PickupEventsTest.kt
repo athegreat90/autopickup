@@ -36,6 +36,8 @@ class PickupEventsTest {
         ModConfig.cachedRequireLineOfSight = false
         ModConfig.cachedProtectionTicks = 100
         ModConfig.cacheWhitelist = setOf()
+        ModConfig.cachedMode = PickupMode.MAGNET
+        ModConfig.cachedMagnetExperience = false
     }
 
     @Test
@@ -183,6 +185,76 @@ class PickupEventsTest {
         PickupEvents.onPlayerTick(event)
 
         verify(player, never()).inventory
+    }
+
+    @Test
+    fun `onPlayerTick does nothing for non server players, in DIRECT mode and between scan ticks`() {
+        val plain = mock(net.minecraft.world.entity.player.Player::class.java)
+        val clientEvent = mock(PlayerTickEvent.Post::class.java)
+        whenever(clientEvent.entity).thenReturn(plain)
+        PickupEvents.onPlayerTick(clientEvent) // must not throw
+
+        val item = itemEntityWith(stackOf(mock(Item::class.java)))
+        val direct = playerWithItems(listOf(item), mock(Inventory::class.java))
+        val directEvent = mock(PlayerTickEvent.Post::class.java)
+        whenever(directEvent.entity).thenReturn(direct)
+        ModConfig.cachedMode = PickupMode.DIRECT
+        PickupEvents.onPlayerTick(directEvent)
+        ModConfig.cachedMode = PickupMode.MAGNET
+
+        val idle = playerWithItems(listOf(item), mock(Inventory::class.java))
+        idle.tickCount = 1 // (1 + id 0) % 5 != 0: this player scans on another tick
+        val idleEvent = mock(PlayerTickEvent.Post::class.java)
+        whenever(idleEvent.entity).thenReturn(idle)
+        PickupEvents.onPlayerTick(idleEvent)
+
+        verify(item, never()).playerTouch(any())
+        verify(direct, never()).level()
+        verify(idle, never()).level()
+    }
+
+    @Test
+    fun `experience orbs are absorbed only when the option is on, capped by the per scan budget`() {
+        val orbs = (1..3).map { mock(net.minecraft.world.entity.ExperienceOrb::class.java).also { o -> whenever(o.isAlive).thenReturn(true) } }
+        val player = playerWithItems(listOf(), mock(Inventory::class.java))
+        whenever(player.level().getEntitiesOfClass(eq(net.minecraft.world.entity.ExperienceOrb::class.java), any(AABB::class.java), any()))
+            .thenReturn(orbs)
+        val event = mock(PlayerTickEvent.Post::class.java)
+        whenever(event.entity).thenReturn(player)
+
+        ModConfig.cachedMagnetExperience = false
+        PickupEvents.onPlayerTick(event)
+        assertEquals(0, orbs.count { mockingDetails(it).invocations.any { i -> i.method.name == "playerTouch" } })
+
+        ModConfig.cachedMagnetExperience = true
+        ModConfig.cachedMaxItemsPerScan = 2
+        try {
+            PickupEvents.onPlayerTick(event)
+        } finally {
+            ModConfig.cachedMagnetExperience = false
+        }
+        assertEquals(2, orbs.count { mockingDetails(it).invocations.any { i -> i.method.name == "playerTouch" } })
+    }
+
+    @Test
+    fun `experience orbs are also absorbed in a scan that found items`() {
+        val item = itemEntityWith(stackOf(mock(Item::class.java)))
+        val orb = mock(net.minecraft.world.entity.ExperienceOrb::class.java)
+        whenever(orb.isAlive).thenReturn(true)
+        val player = playerWithItems(listOf(item), mock(Inventory::class.java))
+        whenever(player.level().getEntitiesOfClass(eq(net.minecraft.world.entity.ExperienceOrb::class.java), any(AABB::class.java), any()))
+            .thenReturn(listOf(orb))
+        val event = mock(PlayerTickEvent.Post::class.java)
+        whenever(event.entity).thenReturn(player)
+        ModConfig.cachedMagnetExperience = true
+        try {
+            PickupEvents.onPlayerTick(event)
+        } finally {
+            ModConfig.cachedMagnetExperience = false
+        }
+
+        verify(item).playerTouch(player)
+        verify(orb).playerTouch(player)
     }
 
     // --- helpers ---

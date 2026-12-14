@@ -263,3 +263,6 @@ the per-slice approach to inserting items); the sections above were brought up t
   114/180). `DirectPickupEvents` branches missed 18 -> 4. Two of my first tests were wrong, not the mod (nested Mockito
   stubbing inside `thenReturn`; `playerAccepting(n)` caps per `add` call, not in total). The experience-award success path builds a
   real `ExperienceOrb` and stays covered by the GameTests only. Next gaps: `PickupEvents` (14 branches), `BlacklistHelper` (5).
+- Coverage after the MAGNET guard and orb tests: lines 257/265 (97%), branches 148/180 (82%) from the full unit suite. Remaining
+  misses: `BlacklistHelper` 5 branches, `PickupEvents` 7, `DirectPickupEvents` 4, `PickupService` 3, `ModConfig` 6 (spec
+  plumbing), `AutoPickupCommand` 2 plus 1 line, `PlayerPreferences$Companion` 3 lines (SavedData wiring, GameTest territory).
