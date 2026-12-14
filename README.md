@@ -44,21 +44,28 @@ Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` elsewhere):
 
 ## Publishing
 
-Every push to the default branch (`main`) that changes `src/**`, `build.gradle` or `gradle.properties` builds the
-mod, creates a [GitHub Release](../../releases) and uploads the jar to
-[Modrinth](https://modrinth.com/project/autopickup-athegreat90) via `.github/workflows/release.yml` and
-`.github/workflows/publish.yml`. `main` is protected, so nothing is committed back: `mod_version` in
-`gradle.properties` is the base version, and the release number is the patch after the highest existing
-`MAJOR.MINOR.*` tag, passed to Gradle as `-Pmod_version`. To release a new minor/major version, set `mod_version`
-to an unreleased version in a pull request; it is released as is. Publishing a GitHub Release by hand also
-publishes it to Modrinth.
+Every push to the default branch (`main`) that changes `src/**`, `build.gradle` or `gradle.properties` runs
+`.github/workflows/release.yml`, in this order, stopping at the first failure:
 
-- The jar is built once, after the version bump, attached to the GitHub Release, and that same file is uploaded to
-  Modrinth. A version that already exists on Modrinth is rejected before upload.
-- The release's tag name and title become the Modrinth version number and name.
-- The release body is reused as the Modrinth changelog.
-- Marking the GitHub Release as a **pre-release** publishes it to Modrinth as a `beta` version; otherwise it
-  publishes as `release`.
+1. **version** - `scripts/release/next_version.py`: `mod_version` in `gradle.properties` is the base version; an
+   unreleased base is released as is, otherwise the patch after the highest existing `MAJOR.MINOR.*` tag is used.
+   `main` is protected, so nothing is committed back; the number reaches Gradle as `-Pmod_version`.
+2. **build** - one `./gradlew build` (unit tests + JaCoCo XML report) and the release-script tests.
+3. **sonar** - SonarQube analysis (`.github/workflows/sonar-scan.yml`) that waits for the Quality Gate. If it
+   fails, nothing below runs.
+4. **release** - creates the [GitHub Release](../../releases) with the jar from step 2.
+5. **curseforge** - uploads that same jar (sha256 checked against the build) with
+   `scripts/release/curseforge_publish.py`. The upload is never retried automatically; an unclear outcome fails
+   the job and the next run checks the Core API for the file before uploading again.
+
+Pull requests are built by `build.yml`; `sonar-pull-request.yml` then analyzes them after the build finishes, so PR
+code never runs with Sonar credentials. It only reports a commit status and never publishes.
+
+Required configuration: secrets `SONAR_TOKEN`, `TS_SONAR_OAUTH_CLIENT_ID`, `TS_SONAR_AUDIENCE` (environment
+`sonar-trusted`) and `CURSEFORGE_TOKEN`, `CURSEFORGE_API_KEY` (environment `curseforge`); variables
+`SONAR_HOST_URL` and `CURSEFORGE_PROJECT_ID`.
+
+Run the release-script tests locally with `python3 -m unittest discover -s scripts/release/tests`.
 
 ## Mapping names
 

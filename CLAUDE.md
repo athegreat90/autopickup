@@ -16,11 +16,13 @@ Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` in bash) for every
 - `gradlew runServer` — launch a dedicated server run configuration with this mod loaded (`--nogui`).
 - `gradlew runGameTestServer` — launch `GameTestServer` and run registered gametests (crashes if none are registered; there are currently none).
 - `gradlew test` — run the JUnit 5 unit tests. ModDevGradle's `unitTest` integration runs them inside the NeoForge environment (FMLLoader + Bootstrap), which tests touching Minecraft registries such as `BlacklistHelperTest` need. `gradlew build` also runs them.
+- `gradlew jacocoTestReport` — JaCoCo XML report at `build/reports/jacoco/test/jacocoTestReport.xml` (also produced after every `test`); imported by SonarQube.
+- `python3 -m unittest discover -s scripts/release/tests` — tests for the release scripts (`scripts/release/`).
 - `gradlew runData` — run the data generator (client data), reading from `src/main/resources` and writing to `src/generated/resources`.
 
 Beyond the unit tests (see Testing), correctness is exercised via the in-game runs above.
 
-CI (`.github/workflows/build.yml`) runs `./gradlew build` on JDK 25 (Temurin) for every push/PR, matching the Java 25 toolchain required by `build.gradle` (`java.toolchain.languageVersion = 25`).
+CI (`.github/workflows/build.yml`) runs `./gradlew build` on JDK 25 (Temurin) for every PR and every non-`main` push (`main` is built once by `release.yml`), matching the Java 25 toolchain required by `build.gradle` (`java.toolchain.languageVersion = 25`).
 
 ## Testing
 
@@ -54,3 +56,7 @@ Resource generation: `src/main/templates/META-INF/neoforge.mods.toml` is a templ
 Project-wide values (mod id, version, Minecraft/NeoForge versions, group id) live in `gradle.properties`, not hardcoded in `build.gradle`. The mod id (`autopickupmod`) must match the `@Mod(MODID)` constant in `ServerAutoPickupMod`.
 
 Generated server config file at runtime: `config/autopickup/autopickup-server.toml`, containing `general.pickup_range` (0.5–16.0, default 5.0) and `general.blacklisted_items` (default `["minecraft:dirt"]`).
+
+## Release and quality gate
+
+`release.yml` (push to `main`): version (`scripts/release/next_version.py`) → build → SonarQube Quality Gate (`sonar-scan.yml`, self-hosted over Tailscale, config in `sonar-project.properties`) → GitHub Release → CurseForge (`scripts/release/curseforge_publish.py`). PRs are analyzed by `sonar-pull-request.yml` via `workflow_run`. There is no Modrinth publishing. See README "Publishing" for the required secrets/variables and `CHANGELOG.md` for version history.

@@ -26,7 +26,7 @@ Record of why the repo's branches and the mod's source language changed, for fut
 - The bump commit and release use the default `GITHUB_TOKEN` (no PAT needed). Because they do not trigger other
   workflows (no loop), `release.yml` calls `publish.yml` directly (`workflow_call`) after creating the release.
   This needs `26` to allow pushes from `github-actions` (no branch protection at the time of writing).
-- `.github/workflows/publish.yml` remains the single place that publishes to Modrinth. It runs via
+- *(Superseded in 3.2.0, see "Quality gate and CurseForge" below.)* `.github/workflows/publish.yml` was the single place that published to Modrinth. It runs via
   `workflow_call` from `release.yml` and on `release: published` (so manually created releases publish too).
   It checks out the release tag and reads name, body and pre-release flag from the release itself.
   Pre-releases are published as `beta`.
@@ -115,3 +115,27 @@ Record of why the repo's branches and the mod's source language changed, for fut
   (KLF's own Modrinth project) via mc-publish's `dependencies` input — since the mod only `implementation`s
   the KLF jar rather than `jarJar`-embedding it, players installing from Modrinth need KLF installed
   separately or the mod won't load.
+
+## Quality gate and CurseForge (3.2.0, 2026-12-14)
+
+- Modrinth publishing was removed entirely (`publish.yml` deleted, `publish:` job gone). The earlier notes above about
+  `publish.yml`, mc-publish and the Modrinth dependency on KLF are historical; players still need KLF installed.
+- SonarQube follows the pattern of `athegreat90/minecraft-modsync`: self-hosted server reached over Tailscale
+  (`tag:ci-sonar`), `SONAR_HOST_URL` variable, `SONAR_TOKEN` secret, `sonar-trusted` environment, pinned and
+  sha256-checked SonarScanner CLI, `sonar.qualitygate.wait=true`. PRs are analyzed from `workflow_run` after `Build`
+  so PR code never sees credentials; fork/Dependabot/draft PRs are skipped. The scan is the reusable
+  `sonar-scan.yml`, also called by `release.yml`.
+- Release order: version -> build (once) -> Sonar Quality Gate -> GitHub Release -> CurseForge. Neither GitHub
+  Release nor CurseForge can run unless the gate passes. `build.yml` ignores `main` pushes so `main` is built once.
+- Version logic moved from inline bash to `scripts/release/next_version.py` (same semantics, unit tested).
+- CurseForge: `scripts/release/curseforge_publish.py` never retries the upload POST. Timeouts, 5xx or unparseable
+  responses are "ambiguous" and fail the job (exit 2); the next run checks the Core API file list first, which is
+  why `CURSEFORGE_API_KEY` is mandatory besides `CURSEFORGE_TOKEN`. Game version names (26.1.2, 26.2, 26.3,
+  NeoForge, Server, Java 25) are resolved against CurseForge and the run fails if any is unknown.
+- JaCoCo is applied in `build.gradle`; `test` is finalized by `jacocoTestReport` (XML only). Works under the
+  ModDevGradle `unitTest` setup with the existing ByteBuddy flags. No gameplay code was changed, so tick
+  performance is unaffected.
+- `mod_version` 3.1.0 -> 3.2.0 (minor: new distribution channel and CI gate, Modrinth removal, no gameplay or config
+  change). Unreleased bases are released as is.
+- `CHANGELOG.md` was created from the git history; pre-3.1.0 versions were reconstructed from `gradle.properties`
+  history, with `1.0.0-rc1`, `1.0.0-rc2` untagged.
