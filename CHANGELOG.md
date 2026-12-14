@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- Autonomous runtime testing policy (`docs/qa/AUTONOMOUS_RUNTIME_TESTING.md`), a Windows control script for the
+  Minecraft client (`.qa/scripts/mcctl.py`) and a QA report schema. Development tooling only; nothing changes in the mod.
+
 ## [4.0.0] - 2026-12-14
 
 Major release: new configuration keys, three collection modes and commands. Existing 3.x configs keep working

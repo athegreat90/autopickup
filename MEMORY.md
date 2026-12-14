@@ -187,3 +187,10 @@ the per-slice approach to inserting items); the sections above were brought up t
   (`mod_license=All Rights Reserved`). Performance section in the README states that nothing was measured. Final
   state of what is NOT verified: Sonar gate (server unreachable), the workflows on GitHub (never pushed), MC 26.1.2
   and 26.2 runtime, third-party mods, benchmarks, restart persistence of `PlayerPreferences`.
+- Autonomous runtime testing (policy in docs/qa/AUTONOMOUS_RUNTIME_TESTING.md): gameplay validation is delegated to an
+  independent agent (Codex 0.177.4, logged in, `codex exec -s workspace-write --json -o`). No MCP controller for
+  Minecraft 26.3 was verified (a search for "MCTest" found nothing; the MCP mods found target 1.21.1), so the control
+  layer is `.qa/scripts/mcctl.py`: ctypes + `mss`, DPI-aware, targets the one window titled `Minecraft*`. Lessons: not
+  DPI-aware gives a cropped capture; Git Bash rewrites a leading `/` in arguments (use `MSYS_NO_PATHCONV=1`); the game
+  pauses when it loses focus, so every command refocuses the window first. The manual run showed that vanilla pickup
+  (walking into an item) looks like the mod; QA tasks must keep the player at least 2 blocks from drops.

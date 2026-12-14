@@ -43,3 +43,11 @@ repo/
 .pi/
 .kotlin/
 skills-lock.json
+
+### QA runtime (reusable scripts, scenarios and schemas stay versioned)
+.qa/venv/
+.qa/tasks/
+.qa/results/
+.qa/evidence/
+.qa/agent-output/
+.qa/queue/

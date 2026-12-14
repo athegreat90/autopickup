@@ -47,6 +47,13 @@ GameTest gotchas: the helper's mock player is CREATIVE (call `setGameMode(SURVIV
 area, the default config blacklists dirt (use sand), and `RegisterEvent`/`RegisterGameTestsEvent` fire more than once
 (registration is guarded). The test source set is part of the mod only for run configurations, never in the jar.
 
+## Runtime testing (mandatory for gameplay features)
+
+Gameplay behaviour is validated on a real client and dedicated server by an independent AI agent, following
+[docs/qa/AUTONOMOUS_RUNTIME_TESTING.md](docs/qa/AUTONOMOUS_RUNTIME_TESTING.md). Do not ask the owner to type commands or
+take screenshots. Control script: `.qa/scripts/mcctl.py` (set `MSYS_NO_PATHCONV=1` in Git Bash). Runtime output under
+`.qa/` is not versioned.
+
 ## Architecture
 
 Everything lives under `src/main/kotlin/de/alexandermora/autopickupmod/`. Singletons are Kotlin `object`s registered
