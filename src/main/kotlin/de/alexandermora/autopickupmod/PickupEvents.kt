@@ -12,7 +12,7 @@ object PickupEvents {
     fun onPlayerTick(event: PlayerTickEvent.Post) {
         val player = event.entity as? ServerPlayer ?: return
 
-        if (!shouldScan(player.tickCount, player.id, ModConfig.cachedScanInterval) || !isEligible(player)) {
+        if (!ModConfig.cachedMode.magnet || !shouldScan(player.tickCount, player.id, ModConfig.cachedScanInterval) || !isEligible(player)) {
             return
         }
 

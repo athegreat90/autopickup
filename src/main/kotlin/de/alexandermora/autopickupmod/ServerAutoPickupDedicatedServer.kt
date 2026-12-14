@@ -9,5 +9,6 @@ import net.neoforged.neoforge.common.NeoForge
 class ServerAutoPickupDedicatedServer(modBus: IEventBus) {
     init {
         NeoForge.EVENT_BUS.register(PickupEvents)
+        NeoForge.EVENT_BUS.register(DirectPickupEvents)
     }
 }

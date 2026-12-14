@@ -21,6 +21,7 @@ object ConfigEvents {
             return
         }
 
+        ModConfig.cachedMode = ModConfig.MODE.get()
         ModConfig.cachedPickupRange = ModConfig.PICKUP_RANGE.get()
         ModConfig.cachedScanInterval = ModConfig.SCAN_INTERVAL_TICKS.get()
         ModConfig.cachedMaxItemsPerScan = ModConfig.MAX_ITEMS_PER_SCAN.get()

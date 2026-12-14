@@ -8,6 +8,9 @@ object ModConfig {
     val SPEC: ModConfigSpec
 
     @JvmField
+    val MODE: ModConfigSpec.EnumValue<PickupMode>
+
+    @JvmField
     val PICKUP_RANGE: ModConfigSpec.DoubleValue
 
     @JvmField
@@ -18,6 +21,10 @@ object ModConfig {
 
     @JvmField
     val BLACKLISTED_ITEMS: ModConfigSpec.ConfigValue<List<String>>
+
+    @Volatile
+    @JvmField
+    var cachedMode: PickupMode = PickupMode.MAGNET
 
     @Volatile
     @JvmField
@@ -39,6 +46,13 @@ object ModConfig {
         val builder = ModConfigSpec.Builder()
 
         builder.push("general")
+
+        MODE = builder
+            .comment(
+                "MAGNET: pull nearby dropped items in (needs scanning). DIRECT: put drops caused by the player straight",
+                "into the inventory, no scanning. HYBRID: both."
+            )
+            .defineEnum("mode", PickupMode.MAGNET)
 
         PICKUP_RANGE = builder
             .comment("How far from the player items can be auto-picked up.")

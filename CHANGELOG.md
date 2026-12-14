@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Item loss on partial pickup: `Inventory.add` returns `true` when only part of a stack fits, and the item entity
   was discarded anyway, destroying the remainder. The entity is now discarded only when nothing is left.
 
+### Added
+- `general.mode` (`MAGNET` default, `DIRECT`, `HYBRID`). DIRECT moves drops caused by a player (block breaking via
+  `BlockDropsEvent`, mob kills via `LivingDropsEvent`) into the inventory before the item entities spawn, with no
+  world scanning; what does not fit spawns normally. Drops with no player (dispensers, pistons, fire, farms) and
+  player deaths are left alone. HYBRID runs both. MAGNET keeps the previous behaviour.
+
 ### Changed
 - **Behaviour change:** players are scanned every 5 ticks instead of every tick (`general.scan_interval_ticks`,
   1-100), staggered by entity id, and at most `general.max_items_per_scan` (default 64) items are handled per scan,

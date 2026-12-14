@@ -147,3 +147,13 @@ publishing) are superseded by this work and get rewritten in the documentation p
   pattern; torn reads between fields are harmless here. Stagger = `(tickCount + entityId) % interval`; budget start
   offset rotates with the scan number. NOT measured yet: no spark/JFR numbers, so no CPU claim is made; only the
   query count drops ~80% by construction (1 -> 5 ticks). Full `gradlew test` took 6-11 min on this machine.
+- Phase 4 (slice 1): confirmed in the 26.3.0.83 NeoForge sources: `BlockDropsEvent` (`getBreaker`, mutable
+  `getDrops`, cancellable), `LivingDropsEvent` (`getSource`, `getDrops`), `LivingExperienceDropEvent`. DIRECT lives in
+  `DirectPickupEvents` at LOWEST priority so other mods change/cancel drops first. It cannot reuse vanilla
+  `playerTouch` because unspawned drops still carry a pickup delay, so it inserts with `Inventory.add` on a copy and
+  trusts only the remainder (conservation tested: moved + remaining = original). Known gaps vs vanilla pickup: no
+  `ItemEntityPickupEvent`, no pickup stat/sound for DIRECT. Attribution: `breaker as ServerPlayer` for blocks,
+  `source.entity` (the owner for projectiles) for mobs; player deaths skipped (grave mods). Mode is a plain enum in
+  `general.mode`; default MAGNET keeps existing installs unchanged. Test note: real `ItemStack`s cannot be built in
+  unit tests ("Components not bound yet"), so stacks are mock-backed; a GameTest is still needed for real behaviour.
+  XP/Mending for DIRECT is Phase 6, not done.
