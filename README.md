@@ -91,8 +91,9 @@ To roll back, install the 3.1.1 jar from GitHub Releases; the extra keys in the 
 ### Performance
 
 The 4.0 scanning model (player tick event, 5-tick interval, per-scan budget, no work in DIRECT mode) issues roughly
-80% fewer proximity queries than the 3.x per-tick scan by construction. **No CPU, MSPT or allocation measurements
-have been taken yet**, so no speed-up is claimed. To measure it yourself, profile a dedicated server with
+80% fewer proximity queries than the 3.x per-tick scan by construction. The only measurement so far is a small MSPT
+check with 16 items ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)): within the noise except scanning every tick. **No CPU
+profile or heavy-load numbers exist**, so no speed-up is claimed. To measure it yourself, profile a dedicated server with
 [spark](https://spark.lucko.me/) while changing `scan_interval_ticks` and `mode`.
 
 ### Troubleshooting
