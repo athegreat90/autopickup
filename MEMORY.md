@@ -214,3 +214,8 @@ the per-slice approach to inserting items); the sections above were brought up t
   SYNCED, STARTUP (it was COMMON, CLIENT, SERVER, STARTUP). The first entry happens to be LOCAL, so runtime behaviour is
   unchanged; it is now selected by name (`ServerAutoPickupMod.configType()`, LOCAL or COMMON). SYNCED is wrong here: it
   would push the config to clients that do not have this server-side mod. Pinned by a unit test.
+- Coverage work: full-suite JaCoCo before this step was lines 221/265 (83%), branches 114/180 (63%). `AutoPickupCommand` was
+  0%; now covered with a mocked `CommandSourceStack` and a real Brigadier dispatcher (assertions on the translation key and
+  English fallback, not on rendered text, because language files are not loaded in unit tests). Remaining branch gaps:
+  `DirectPickupEvents` (18/52), `PickupEvents` (14/44), `PickupService` (6/18) and `BlacklistHelper` (5/26); real
+  inventories, events and entities stay in the GameTests.

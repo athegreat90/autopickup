@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Autonomous runtime testing policy (`docs/qa/AUTONOMOUS_RUNTIME_TESTING.md`), a Windows control script for the
   Minecraft client (`.qa/scripts/mcctl.py`) and a QA report schema. Development tooling only; nothing changes in the mod.
 
+- Unit tests for the `/autopickup` command (status, on, off, toggle, locked by the server, master switch off): the
+  class had no unit coverage (0% -> 21 of 22 lines, 10 of 12 branches).
+
 ### Fixed
 - The server config is now registered with an explicit config type chosen by name instead of the first entry of the
   `ModConfig.Type` enum, which is not a contract. No behaviour change on 26.3.
