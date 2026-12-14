@@ -16,7 +16,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 QUEUE = ROOT / ".qa" / "queue"
 SHOTS = (ROOT / ".qa" / "evidence" / "screenshots").resolve()
 CHAT_ROOTS = {"gamemode", "autopickup", "clear", "setblock", "summon", "tp", "data", "xp", "kill", "give"}
-GIVE = re.compile(r"^/give Dev minecraft:(sand|cobblestone) \d{1,4}$")  # inventory setup only
+GIVE = re.compile(
+    r"^/give Dev (minecraft:(sand|cobblestone) \d{1,4}"
+    r"|minecraft:diamond_pickaxe\[enchantments=\{\"minecraft:(fortune\":3|silk_touch\":1)\}\]"
+    r"|minecraft:diamond_sword\[enchantments=\{\"minecraft:looting\":3\}\])$"
+)  # inventory setup only
 KEYS = set(mcctl.VK)
 
 
@@ -27,7 +31,7 @@ def validate(cmd, args):
         if not text.startswith("/") or root not in CHAT_ROOTS or len(text) > 200:
             raise ValueError(f"chat not allowed: {text!r}")
         if root == "give" and not GIVE.match(text):
-            raise ValueError("only /give Dev minecraft:<sand|cobblestone> <n> is allowed")
+            raise ValueError("/give is limited to sand, cobblestone and the three QA enchanted tools")
         if root == "kill" and text.strip() != "/kill @e[type=item]":
             raise ValueError("only /kill @e[type=item] is allowed")
     elif cmd == "key":

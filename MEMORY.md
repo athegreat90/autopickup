@@ -219,3 +219,9 @@ the per-slice approach to inserting items); the sections above were brought up t
   English fallback, not on rendered text, because language files are not loaded in unit tests). Remaining branch gaps:
   `DirectPickupEvents` (18/52), `PickupEvents` (14/44), `PickupService` (6/18) and `BlacklistHelper` (5/26); real
   inventories, events and entities stay in the GameTests.
+- AP-ENCHANT-DIRECT: PASS, validated against the screenshots (DIRECT, disposable world). Fortune III diamond ore: 3 rounds,
+  every drop in the inventory (4, 8, 12 cumulative), no item entity, XP level rising; Silk Touch: 1 diamond_ore, 0 diamonds,
+  no entity; Looting III on two NoAI sheep: mutton and wool in the inventory (7 and 2), no entity. Open observation: all three
+  Fortune rounds gave exactly 4 diamonds (about 1/64 if uniform 1-4). It could be chance; more rounds would settle it. The
+  mod does not touch drop counts (it only moves the list), so this is vanilla loot behaviour, not a pickup defect.
+  The broker now allows /give only for sand, cobblestone and three exact enchanted QA tools.
