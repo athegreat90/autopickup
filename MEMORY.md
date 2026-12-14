@@ -266,3 +266,10 @@ the per-slice approach to inserting items); the sections above were brought up t
 - Coverage after the MAGNET guard and orb tests: lines 257/265 (97%), branches 148/180 (82%) from the full unit suite. Remaining
   misses: `BlacklistHelper` 5 branches, `PickupEvents` 7, `DirectPickupEvents` 4, `PickupService` 3, `ModConfig` 6 (spec
   plumbing), `AutoPickupCommand` 2 plus 1 line, `PlayerPreferences$Companion` 3 lines (SavedData wiring, GameTest territory).
+- JFR benchmark (heavier benchmark done): scratch 26.3.0.83 server driven through stdin (fast, reliable item spawning, `tick query`
+  output readable in the console) plus the dev client as the only player. Per-config `jcmd JFR.start/stop` with 1 ms execution
+  sampling; scan cost = samples with `PickupEvents.onPlayerTick` in the stack / ticks. Result: below ~0.05 ms per tick at 1024
+  items even scanning every tick, ~0.003 ms at the default interval, DIRECT 0. The whole tick is dominated by item entities
+  (about 9 ms at 1024 with the mod off). Spark was not used (no 26.x build verified). Limits: samples are few (17 at most), blacklisted items
+  only, one player, line of sight off. The console `Count:` text is blank in the server log, so item counts were checked
+  through the `Killed N entities` lines instead.

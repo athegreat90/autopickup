@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Unit tests for the `/autopickup` command (status, on, off, toggle, locked by the server, master switch off): the
   class had no unit coverage (0% -> 21 of 22 lines, 10 of 12 branches).
 
+- JFR benchmark up to 1024 items (`.qa/scripts/bench_jfr.py`, results in `docs/PERFORMANCE.md`): the pickup scan costs below
+  about 0.05 ms per tick even when scanning every tick; DIRECT does no scan work.
 - `docs/PERFORMANCE.md`: first MSPT measurement of the pickup modes (16 items, noisy, no speed-up claimed) and the script
   that produced it (`.qa/scripts/bench.py`).
 
