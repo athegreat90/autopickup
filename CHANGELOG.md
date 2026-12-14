@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Item loss on partial pickup: `Inventory.add` returns `true` when only part of a stack fits, and the item entity
   was discarded anyway, destroying the remainder. The entity is now discarded only when nothing is left.
 
+### Changed
+- Pickup now calls vanilla `ItemEntity.playerTouch`, so `ItemEntityPickupEvent` Pre/Post, item targets,
+  statistics, advancements and the pickup animation behave as for a normal pickup. Spectators, dead players and
+  fake players are skipped.
+
 ### Removed
 - Modrinth publishing: `publish.yml`, the `mc-publish` action and the `publish` job of the release workflow.
   GitHub Releases is now the only distribution channel.

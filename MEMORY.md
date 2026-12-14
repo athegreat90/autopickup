@@ -134,3 +134,9 @@ publishing) are superseded by this work and get rewritten in the documentation p
   RED test `partial insert reported as true keeps the remainder in the world` failed first, then passed. The older
   mock test "partial pickup" stubs `add` as `false`, which does not match real behaviour; kept, but the new test is
   the authoritative one. Still open in Phase 2: eligibility policy, pickup events, real-inventory GameTest.
+- Phase 2 (slice 2), supersedes the slice-1 approach: instead of patching our own `Inventory.add` handling, the loop
+  calls vanilla `ItemEntity.playerTouch(player)` (decompiled 26.3: fires `fireItemPickupPre/Post`, checks pickup delay
+  and `target`, inserts, `player.take`, stats, `onItemPickup`, discards only when empty). Less code, and the
+  conservation invariant is vanilla's. Eligibility: alive, not spectator, not NeoForge `FakePlayer`. Creative players
+  stay eligible (vanilla picks up for them too); making that configurable is Phase 7. Tests are still mock-based:
+  a real-inventory GameTest for the invariant `original = inserted + remaining` is still missing (Phase 9).

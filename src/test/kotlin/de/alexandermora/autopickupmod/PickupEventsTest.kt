@@ -9,7 +9,10 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.AABB
 import net.neoforged.neoforge.event.tick.EntityTickEvent
+import net.neoforged.neoforge.common.util.FakePlayer
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any
@@ -76,113 +79,39 @@ class PickupEventsTest {
     }
 
     @Test
-    fun `onEntityTick full pickup discards item entity`() {
-        val copy = mock(ItemStack::class.java)
-        whenever(copy.count).thenReturn(1)
-        whenever(copy.isEmpty).thenReturn(true) // fully consumed
-
+    fun `onEntityTick delegates pickup to vanilla playerTouch`() {
+        // Inventory insertion, partial stacks, events, stats and discard all live in vanilla playerTouch.
+        // Calling Inventory.add ourselves lost the remainder of partially inserted stacks (it returns true then).
         val stack = mock(ItemStack::class.java)
         whenever(stack.isEmpty).thenReturn(false)
         whenever(stack.item).thenReturn(mock(Item::class.java))
-        whenever(stack.copy()).thenReturn(copy)
 
         val itemEntity = itemEntityWith(stack)
-
-        val inventory = mock(Inventory::class.java)
-        whenever(inventory.add(copy)).thenReturn(true)
-
-        val player = playerWithItems(listOf(itemEntity), inventory)
+        val player = playerWithItems(listOf(itemEntity), mock(Inventory::class.java))
 
         val event = mock(EntityTickEvent.Post::class.java)
         whenever(event.entity).thenReturn(player)
 
         PickupEvents.onEntityTick(event)
 
-        verify(itemEntity).discard()
-        verify(itemEntity, never()).setItem(any())
-    }
-
-    @Test
-    fun `onEntityTick partial pickup updates item stack`() {
-        val copy = mock(ItemStack::class.java)
-        // getCount() returns 10 on first call (before), then 5 (after partial add)
-        whenever(copy.count).thenReturn(10, 5)
-        whenever(copy.isEmpty).thenReturn(false)
-
-        val stack = mock(ItemStack::class.java)
-        whenever(stack.isEmpty).thenReturn(false)
-        whenever(stack.item).thenReturn(mock(Item::class.java))
-        whenever(stack.copy()).thenReturn(copy)
-
-        val itemEntity = itemEntityWith(stack)
-
-        val inventory = mock(Inventory::class.java)
-        whenever(inventory.add(copy)).thenReturn(false)
-
-        val player = playerWithItems(listOf(itemEntity), inventory)
-
-        val event = mock(EntityTickEvent.Post::class.java)
-        whenever(event.entity).thenReturn(player)
-
-        PickupEvents.onEntityTick(event)
-
-        verify(itemEntity).setItem(copy)
-        verify(itemEntity, never()).discard()
-    }
-
-    @Test
-    fun `onEntityTick partial insert reported as true keeps the remainder in the world`() {
-        // Vanilla Inventory.add returns true whenever *any* item moved, even when a remainder is left.
-        val copy = mock(ItemStack::class.java)
-        whenever(copy.count).thenReturn(10, 5)
-        whenever(copy.isEmpty).thenReturn(false)
-
-        val stack = mock(ItemStack::class.java)
-        whenever(stack.isEmpty).thenReturn(false)
-        whenever(stack.item).thenReturn(mock(Item::class.java))
-        whenever(stack.copy()).thenReturn(copy)
-
-        val itemEntity = itemEntityWith(stack)
-
-        val inventory = mock(Inventory::class.java)
-        whenever(inventory.add(copy)).thenReturn(true)
-
-        val player = playerWithItems(listOf(itemEntity), inventory)
-
-        val event = mock(EntityTickEvent.Post::class.java)
-        whenever(event.entity).thenReturn(player)
-
-        PickupEvents.onEntityTick(event)
-
-        verify(itemEntity).setItem(copy)
-        verify(itemEntity, never()).discard()
-    }
-
-    @Test
-    fun `onEntityTick full inventory leaves item in world`() {
-        val copy = mock(ItemStack::class.java)
-        whenever(copy.count).thenReturn(10) // unchanged — no items were added
-        whenever(copy.isEmpty).thenReturn(false)
-
-        val stack = mock(ItemStack::class.java)
-        whenever(stack.isEmpty).thenReturn(false)
-        whenever(stack.item).thenReturn(mock(Item::class.java))
-        whenever(stack.copy()).thenReturn(copy)
-
-        val itemEntity = itemEntityWith(stack)
-
-        val inventory = mock(Inventory::class.java)
-        whenever(inventory.add(copy)).thenReturn(false)
-
-        val player = playerWithItems(listOf(itemEntity), inventory)
-
-        val event = mock(EntityTickEvent.Post::class.java)
-        whenever(event.entity).thenReturn(player)
-
-        PickupEvents.onEntityTick(event)
-
+        verify(itemEntity).playerTouch(player)
         verify(itemEntity, never()).discard()
         verify(itemEntity, never()).setItem(any())
+        verify(player, never()).inventory
+    }
+
+    @Test
+    fun `onEntityTick ignores spectators dead players and fake players`() {
+        val ineligible = listOf(
+            playerWithItems(listOf(), mock(Inventory::class.java)).also { whenever(it.isSpectator).thenReturn(true) },
+            playerWithItems(listOf(), mock(Inventory::class.java)).also { whenever(it.isAlive).thenReturn(false) },
+            mock(FakePlayer::class.java).also { whenever(it.isAlive).thenReturn(true) },
+        )
+
+        for (player in ineligible) {
+            assertFalse(PickupEvents.isEligible(player))
+        }
+        assertTrue(PickupEvents.isEligible(playerWithItems(listOf(), mock(Inventory::class.java))))
     }
 
     @Test
@@ -218,6 +147,8 @@ class PickupEventsTest {
         whenever(player.level()).thenReturn(level)
         whenever(player.boundingBox).thenReturn(AABB(0.0, 0.0, 0.0, 1.0, 2.0, 1.0))
         whenever(player.inventory).thenReturn(inventory)
+        whenever(player.isAlive).thenReturn(true)
+        whenever(player.isSpectator).thenReturn(false)
         return player
     }
 }
