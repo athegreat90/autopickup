@@ -115,3 +115,13 @@ Record of why the repo's branches and the mod's source language changed, for fut
   (KLF's own Modrinth project) via mc-publish's `dependencies` input — since the mod only `implementation`s
   the KLF jar rather than `jarJar`-embedding it, players installing from Modrinth need KLF installed
   separately or the mod won't load.
+## 4.0 work (branch `feat/autopickup-performance-hybrid`)
+
+Decisions are appended here as they are made. Stale sections above (branch `26`, commit-back bump, Modrinth
+publishing) are superseded by this work and get rewritten in the documentation phase.
+
+- 2026-12-14, Phase 0: all work lives on `feat/autopickup-performance-hybrid`, never on `main`; local commits only.
+- `CHANGELOG.md` was reconstructed from the 32 commits and 4 tags (`2.0.0-rc1`, `3.0.0-RC1`, `3.1.0`, `3.1.1`) and
+  is updated under `[Unreleased]` with every phase. Baseline numbers are in `docs/BASELINE.md`.
+- Hypothesis to verify in Phase 2: `PickupEvents` discards the item entity when `Inventory.add` returns `true`,
+  but vanilla returns `true` on partial insertion too, which would destroy the remainder.

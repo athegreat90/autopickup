@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). Entries before 3.1.1 were reconstructed from the git history.
+
+## [Unreleased]
+
+### Added
+- This changelog, reconstructed from the git history and tags.
+- `docs/BASELINE.md` with the build, test and CI measurements taken before the 4.0 work.
+
+## [3.1.1] - 2026-10-18
+
+### Changed
+- Documented the mod entry point (#10).
+
+## [3.1.0] - 2026-10-18
+
+### Added
+- Official support for Minecraft / NeoForge 26.3 (`26.3.0.83`); supported range is now 26.1.2 – 26.3.
+- Release workflow that creates a GitHub Release on every push that touches `src/**`, `build.gradle` or
+  `gradle.properties`, with automatic patch bumping (#2, #3, #6).
+- Modrinth publishing of 26.3 and release automation documentation (#4).
+
+### Changed
+- Gradle wrapper upgraded to 9.8.1.
+- Server config registration uses `Type.entries`.
+- Gradle configuration cache disabled for IDE run configurations.
+- CI builds the jar once and attaches it to the release; workflows hardened (#7).
+- Releases no longer commit back to the protected default branch (#8, #9).
+
+## [3.0.0-RC1] - 2026-10-01
+
+### Changed
+- **Breaking:** source migrated from Java to Kotlin through KotlinLangForge (`modLoader="klf"`). Server operators
+  must now install KotlinLangForge next to this mod (#1).
+- Mod metadata uses `iconFile` instead of the deprecated `logoFile`.
+- Mod metadata declares the mod as server-side only.
+- KotlinLangForge declared as a required dependency in the Modrinth publication.
+
+## [2.0.0-rc1] - 2026-09-22
+
+### Added
+- Mod icon.
+- Unit tests (JUnit 5 and Mockito).
+- GitHub Action publishing releases to Modrinth, with project id, dedicated-server environment and game-version
+  fixes.
+
+### Changed
+- Upgraded to Minecraft / NeoForge 26.2.
+- Upgraded to NeoForge 26.1.2.109 and Java 25 in CI.
+
+## [Pre-2.0.0] - 2026-04-07 – 2026-08-11
+
+### Added
+- Initial mod: automatic pickup of nearby item entities with a configurable range.
+- Item blacklist helper.
+
+### Changed
+- Upgraded to Minecraft / NeoForge 26.1.2 and Java 25.
+
+[Unreleased]: https://github.com/athegreat90/autopickup/compare/3.1.1...HEAD
+[3.1.1]: https://github.com/athegreat90/autopickup/compare/3.1.0...3.1.1
+[3.1.0]: https://github.com/athegreat90/autopickup/compare/3.0.0-RC1...3.1.0
+[3.0.0-RC1]: https://github.com/athegreat90/autopickup/compare/2.0.0-rc1...3.0.0-RC1
+[2.0.0-rc1]: https://github.com/athegreat90/autopickup/releases/tag/2.0.0-rc1
