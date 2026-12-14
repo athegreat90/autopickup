@@ -3,6 +3,7 @@ plugins {
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.147'
     id 'idea'
+    id 'jacoco'
     id 'org.jetbrains.kotlin.jvm' version '2.4.20'
 }
 
@@ -206,6 +207,16 @@ test {
     // -XX:+EnableDynamicAgentLoading lets it self-attach its ByteBuddy agent on JDK 21+.
     // net.bytebuddy.experimental allows ByteBuddy to instrument the newer Java 25 class format.
     jvmArgs '-XX:+EnableDynamicAgentLoading', '-Dnet.bytebuddy.experimental=true'
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+// The XML report is what SonarQube imports (sonar.coverage.jacoco.xmlReportPaths).
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = false
+    }
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

@@ -204,3 +204,20 @@ publishing) are superseded by this work and get rewritten in the documentation p
   Verified on a real server: `/autopickup off` and `toggle` through the dispatcher change eligibility (13/13
   GameTests); codec round trip and dirty-flag covered by unit tests. Restart persistence relies on vanilla
   `SavedData` saving and was not exercised across a real restart.
+- Phase 11-12/15-17 (slice 7): JaCoCo + Sonar reuse the design already on the unmerged remote branch
+  `feat/sonar-curseforge` (reusable `sonar-scan.yml`, `sonar-pull-request.yml` via `workflow_run`, `sonar-inputs`
+  artifact), minus CurseForge/Python. Findings: SonarQube lives at `SONAR_HOST_URL` (tailnet address) and a direct
+  request from this machine timed out, so the quality gate was NOT run and cannot be claimed. Repo has the variable
+  `SONAR_HOST_URL`; `gh secret list` shows only `MODRINTH_TOKEN`, so `SONAR_TOKEN` and `TS_SONAR_*` may be missing
+  (they may live in the `sonar-trusted` environment, not checked: environment secrets need admin). Remote leftovers to
+  clean manually: secret `MODRINTH_TOKEN`, environment `curseforge`, Modrinth project `kwPeYwav`. Locally measured
+  JaCoCo (unit tests only): lines 220/264 = 83%, branches 113/176 = 64%, instructions 73%; GameTests are not part of
+  the report. Release flow: version -> build once (-Pmod_version) -> exact-name jar, extra-file check, embedded
+  `version=` check, `sha512sum --check` -> sonar gate -> attest (`actions/attest-build-provenance` v4.2.2, SHA-pinned)
+  -> draft release -> download uploaded assets through the API and `sha512sum --check` + `cmp` -> publish; the draft is
+  deleted on failure, so a partial release never appears. Docs-only PRs: the `Build` job still reports success but skips
+  the build, and `sonar-pull-request` skips when `sonar-inputs` is absent (avoids the classic required-check-never-
+  reported trap of `paths-ignore`). Evaluated and NOT adopted: dependency-review action (the dependency graph does not
+  parse Gradle manifests without a submission step, so it would be noise), Gradle dependency verification (NeoForge
+  and Minecraft artifacts are generated per build, metadata would be huge and brittle) and a CycloneDX SBOM (extra
+  plugin, no consumer yet). Lint: actionlint is clean; the workflows have NOT been run on GitHub (no push authorized).

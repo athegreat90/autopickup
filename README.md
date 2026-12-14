@@ -78,11 +78,65 @@ Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` elsewhere):
 GitHub Releases is the only official distribution channel:
 https://github.com/athegreat90/autopickup/releases
 
-Every push to the default branch (`main`) that changes `src/**`, `build.gradle` or `gradle.properties` builds the
-mod and creates a GitHub Release with the jar via `.github/workflows/release.yml`. `main` is protected, so nothing
-is committed back: `mod_version` in `gradle.properties` is the base version, and the release number is the patch
-after the highest existing `MAJOR.MINOR.*` tag, passed to Gradle as `-Pmod_version`. To release a new minor/major
-version, set `mod_version` to an unreleased version in a pull request; it is released as is.
+Every push to the default branch (`main`) that changes `src/**`, `build.gradle` or `gradle.properties` runs
+`.github/workflows/release.yml`: it resolves the version, builds and tests the jar **once**, checks its SHA-512,
+waits for the SonarQube Quality Gate of that commit, attests the jar, stages a draft release, verifies the uploaded
+bytes and only then publishes. `main` is protected, so nothing is committed back: `mod_version` in `gradle.properties`
+is the base version, and the release number is the patch after the highest existing `MAJOR.MINOR.*` tag, passed to
+Gradle as `-Pmod_version`. To release a new minor/major version, set `mod_version` to an unreleased version in a pull
+request. The workflow can also be started by hand, optionally as a pre-release.
+
+Each release contains exactly two files:
+
+```text
+autopickupmod-X.Y.Z.jar
+autopickupmod-X.Y.Z.jar.sha512
+```
+
+### Verifying a download
+
+The checksum detects a corrupted or altered download. It does not prove who built the file; for that, verify the
+build provenance attestation (needs the [GitHub CLI](https://cli.github.com/)).
+
+Linux:
+
+```bash
+sha512sum --check autopickupmod-X.Y.Z.jar.sha512
+```
+
+macOS:
+
+```bash
+shasum -a 512 -c autopickupmod-X.Y.Z.jar.sha512
+```
+
+Windows PowerShell:
+
+```powershell
+$Jar = ".\autopickupmod-X.Y.Z.jar"
+$Expected = (Get-Content "$Jar.sha512" -Raw).Trim().Split()[0]
+$Actual = (Get-FileHash $Jar -Algorithm SHA512).Hash
+
+if ($Actual -ne $Expected) {
+    throw "SHA-512 checksum validation failed"
+}
+
+Write-Host "SHA-512 checksum validation passed"
+```
+
+Provenance (any platform):
+
+```bash
+gh attestation verify autopickupmod-X.Y.Z.jar --repo athegreat90/autopickup
+```
+
+### Continuous integration
+
+Pull requests run `build.yml` (build, unit tests, JaCoCo). Documentation-only changes skip the build but still report
+the check. After a successful build, `sonar-pull-request.yml` analyses the pull request in a separate trusted workflow
+so pull request code never sees Sonar credentials. SonarQube is only reachable inside the tailnet, so those workflows
+need the `SONAR_TOKEN`, `TS_SONAR_OAUTH_CLIENT_ID` and `TS_SONAR_AUDIENCE` secrets and the `SONAR_HOST_URL` variable in
+the `sonar-trusted` environment. The in-game tests (`gradlew runGameTestServer`) are not part of CI yet.
 
 ## Mapping names
 

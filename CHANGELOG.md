@@ -41,6 +41,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   statistics, advancements and the pickup animation behave as for a normal pickup. Spectators, dead players and
   fake players are skipped.
 
+### Added (CI/CD)
+- JaCoCo XML coverage report, SonarQube analysis and a mandatory Quality Gate before releasing (reused from the
+  unmerged `feat/sonar-curseforge` branch, without its CurseForge parts).
+- Releases now publish `autopickupmod-X.Y.Z.jar` and `autopickupmod-X.Y.Z.jar.sha512`, a build provenance
+  attestation, and are staged as a draft, verified against the uploaded bytes and only then published.
+- Dependabot for GitHub Actions and Gradle.
+
+### Changed (CI/CD)
+- `build.yml` runs on pull requests (and manually) instead of every push; documentation-only pull requests skip
+  the build. `main` is built once, by the release workflow.
+- The release workflow no longer rebuilds or retests anywhere else, and verifies the embedded mod version.
+
 ### Removed
 - Modrinth publishing: `publish.yml`, the `mc-publish` action and the `publish` job of the release workflow.
   GitHub Releases is now the only distribution channel.
