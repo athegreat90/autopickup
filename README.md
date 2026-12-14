@@ -79,9 +79,12 @@ To roll back, install the 3.1.1 jar from GitHub Releases; the extra keys in the 
 ### Compatibility and known limits
 
 - Built against Minecraft 26.3 / NeoForge 26.3.0.83 and declared for 26.1.2 to 26.3 (NeoForge 26.1.2.109 or newer).
-  Gameplay was tested only on 26.3. On 26.1.2 (NeoForge 26.1.2.109) and 26.2 (NeoForge 26.2.0.95) the 4.0.0 jar was
-  checked to boot a clean dedicated server with Kotlin Lang Forge and to reference only Minecraft/NeoForge members that exist
-  there (121 references, 0 missing); no player joined, so pickup behaviour on those versions is not verified.
+  Gameplay was tested on 26.3 in depth. On 26.1.2 (NeoForge 26.1.2.109, the declared floor) and 26.2 (NeoForge 26.2.0.95) the
+  unchanged 26.3-built 4.0.0 jar was also run on a real dedicated server with a real client of that version and passed a smoke
+  test in HYBRID mode (block drop and mob loot straight into the inventory, a loose item pulled in, a blacklisted item left alone,
+  opt-out and opt-in), plus a clean boot and a static check that every Minecraft/NeoForge member the jar uses exists there
+  (121 references, 0 missing). Other builds in the range and the remaining scenarios (whitelist, full inventory, enchantments,
+  line of sight, dimensions) were exercised only on 26.3.
 - No third-party mod is required or specially supported. Mods that harvest several blocks at once (vein miners,
   hammers, tree choppers) work with DIRECT only if they fire NeoForge's block-drop event with the player as the
   breaker, which has not been verified with any specific mod.

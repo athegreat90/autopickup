@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `docs/PERFORMANCE.md`: first MSPT measurement of the pickup modes (16 items, noisy, no speed-up claimed) and the script
   that produced it (`.qa/scripts/bench.py`).
 
+- Real-gameplay smoke tests of the 4.0.0 jar on Minecraft 26.1.2 (NeoForge 26.1.2.109) and 26.2 (NeoForge 26.2.0.95) with a
+  client of each version; scenario `.qa/scenarios/AP-VERSION-SMOKE.md`, daemon `.qa/scripts/serverd.py`.
 - Compatibility check scripts (`.qa/scripts/runserver.py`, `.qa/scripts/linkcheck.py`): boot a NeoForge dedicated server with the
   built jar and verify statically that every referenced Minecraft/NeoForge member exists in that version.
 

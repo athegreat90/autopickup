@@ -279,3 +279,15 @@ the per-slice approach to inserting items); the sections above were brought up t
   `/autopickup status` said "Auto pickup is off (mode DIRECT)." and the sand still stayed on the ground; `/autopickup on` then made the
   pickup work again. This is a reconnect, not a server restart (that persistence was proven manually earlier). Gotcha: client and server
   share `run/logs/latest.log`, a new client rotates it, so a monitor grepping that file for the server's join line can miss it.
+
+- Real gameplay on 26.1.2 and 26.2: PASS (validated against screenshots). Method: scratch server of that version (installed by the NeoForge
+  installer, `.qa/scripts/serverd.py` keeps stdin open and reads console commands from `cmdq/*.txt`) running the FROZEN 26.3-built jar
+  (sha512 starts 907859d9...), plus a dev client built with `gradlew runClientConnect -Pneo_version=<build>` (the `-P` override
+  recompiles the mod against that version and starts a client of that Minecraft version). Scenario AP-VERSION-SMOKE in HYBRID: sand
+  block to inventory with no entity, sheep loot (wool, mutton) to inventory, loose sand pulled in while a blacklisted dirt stays on the
+  ground, `/autopickup off` leaves the drop on the ground and `on` restores it. 26.1.2: T1, T3, T4 PASS; T2 was marked BLOCKED only
+  because MY scenario put the sheep 3.45 blocks away (melee reach is 3); the agent moved it closer and wool + mutton were collected with no
+  entity, so the behaviour is correct and the scenario now uses 2.5 blocks. 26.2: all five checks PASS. Findings along the way: (1) my F4
+  unit test hard-coded `Type.LOCAL`, which does not exist on 26.1.2 (COMMON there) and broke test compilation for that version; it now
+  checks the name against LOCAL/COMMON. The by-name selection in main code compiled and booted on 26.1.2 as designed. (2) Three gamerule names
+  changed in 26.x; irrelevant here. Not covered: other builds in the range, the other scenarios on those versions.

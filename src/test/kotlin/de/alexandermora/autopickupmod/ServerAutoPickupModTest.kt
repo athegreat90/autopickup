@@ -1,9 +1,8 @@
 package de.alexandermora.autopickupmod
 
 import org.junit.jupiter.api.Test
-import net.neoforged.fml.config.ModConfig.Type
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
 
 class ServerAutoPickupModTest {
 
@@ -13,7 +12,8 @@ class ServerAutoPickupModTest {
     }
 
     @Test
-    fun `config is registered as the local type loaded on both sides, not by enum position`() {
-        assertSame(Type.LOCAL, ServerAutoPickupMod.configType())
+    fun `config is registered as the type loaded on both sides (LOCAL, COMMON before FML 12), not by enum position`() {
+        // Named by string on purpose: the constant is COMMON on NeoForge 26.1/26.2 and LOCAL on 26.3, so a literal would not compile on both.
+        assertTrue(ServerAutoPickupMod.configType()?.name in setOf("LOCAL", "COMMON"))
     }
 }
