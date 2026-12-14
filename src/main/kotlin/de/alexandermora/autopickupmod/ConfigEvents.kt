@@ -25,6 +25,7 @@ object ConfigEvents {
         ModConfig.cachedPickupRange = ModConfig.PICKUP_RANGE.get()
         ModConfig.cachedScanInterval = ModConfig.SCAN_INTERVAL_TICKS.get()
         ModConfig.cachedMaxItemsPerScan = ModConfig.MAX_ITEMS_PER_SCAN.get()
+        ModConfig.cachedRequireLineOfSight = ModConfig.REQUIRE_LINE_OF_SIGHT.get()
         BlacklistHelper.rebuildCache()
 
         ServerAutoPickupMod.LOGGER.info("Pickup range {}: {} and blacklist: OK", action, ModConfig.cachedPickupRange)

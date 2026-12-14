@@ -17,6 +17,9 @@ object ModConfig {
     val SCAN_INTERVAL_TICKS: ModConfigSpec.IntValue
 
     @JvmField
+    val REQUIRE_LINE_OF_SIGHT: ModConfigSpec.BooleanValue
+
+    @JvmField
     val MAX_ITEMS_PER_SCAN: ModConfigSpec.IntValue
 
     @JvmField
@@ -37,6 +40,10 @@ object ModConfig {
     @Volatile
     @JvmField
     var cachedMaxItemsPerScan: Int = 64
+
+    @Volatile
+    @JvmField
+    var cachedRequireLineOfSight: Boolean = false
 
     @Volatile
     @JvmField
@@ -65,6 +72,10 @@ object ModConfig {
         MAX_ITEMS_PER_SCAN = builder
             .comment("Maximum item entities handled per scan; the rest wait for the next scan.")
             .defineInRange("max_items_per_scan", 64, 1, 1024)
+
+        REQUIRE_LINE_OF_SIGHT = builder
+            .comment("MAGNET only: skip items the player cannot see (behind walls). Costs one ray cast per item.")
+            .define("require_line_of_sight", false)
 
         BLACKLISTED_ITEMS = builder
             .comment("Items that should never be auto-picked up.")

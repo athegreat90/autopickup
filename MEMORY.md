@@ -157,3 +157,14 @@ publishing) are superseded by this work and get rewritten in the documentation p
   `general.mode`; default MAGNET keeps existing installs unchanged. Test note: real `ItemStack`s cannot be built in
   unit tests ("Components not bound yet"), so stacks are mock-backed; a GameTest is still needed for real behaviour.
   XP/Mending for DIRECT is Phase 6, not done.
+- Phase 4 (slice 2, closing the gaps found in review): verified in `CommonHooks.handleBlockDrops` that the event is
+  posted once, a cancelled event spawns nothing, and the (possibly reduced) `getDrops()` list is what gets spawned, so
+  removing inserted drops cannot duplicate loot. Added `PickupService` (shared eligibility/collectable rules; DIRECT
+  insertion with `fireItemPickupPre/Post` + `Stats.ITEM_PICKED_UP` + one pickup sound per batch). Creative players are
+  skipped in DIRECT: `Inventory.add` zeroes the stack when `hasInfiniteMaterials()` (confirmed in source), which would
+  delete mob loot. Added `general.require_line_of_sight` (`LivingEntity.hasLineOfSight(Entity)`). README documents the
+  keys, modes and limits. Deliberately NOT done here: whitelist/per-player settings (Phase 7-8), XP orbs and DIRECT
+  XP (Phase 6), ownership/thrower protection (Phase 5), real-server GameTest and farm/vein-miner verification (Phase
+  9). `RegisterGameTestsEvent` exists in 26.3 but needs a structure template and TestData wiring: a separate task.
+  The "no `take` animation for DIRECT" gap stays: the drop entity is not in the world, so a take packet would
+  reference an unknown entity id.

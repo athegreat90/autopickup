@@ -32,18 +32,22 @@ object DirectPickupEvents {
 
     /** Inserts each drop; fully inserted ones are removed from [drops], partial ones keep only the remainder. */
     internal fun collect(player: ServerPlayer, drops: MutableCollection<ItemEntity>) {
-        if (!PickupEvents.isEligible(player) || drops.isEmpty()) return
+        // Creative inventories "accept" everything by deleting it, which would silently destroy mob loot.
+        if (!PickupService.isEligible(player) || player.hasInfiniteMaterials() || drops.isEmpty()) return
 
+        var movedAny = false
         val iterator = drops.iterator()
         while (iterator.hasNext()) {
             val drop = iterator.next()
-            val stack = drop.item
-            if (stack.isEmpty || BlacklistHelper.isBlacklisted(stack)) continue
+            val before = drop.item
+            if (!PickupService.isCollectable(before)) continue
 
-            // Inventory.add returns true on partial insertion too, so only the remaining count is trusted.
-            val remainder = stack.copy()
-            player.inventory.add(remainder)
+            val remainder = PickupService.insert(player, drop)
+            if (remainder.count == before.count) continue // nothing moved
+
+            movedAny = true
             if (remainder.isEmpty) iterator.remove() else drop.item = remainder
         }
+        if (movedAny) PickupService.playPickupSound(player)
     }
 }

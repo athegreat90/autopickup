@@ -25,10 +25,26 @@ Pickup logic runs on **dedicated servers only**. Players do not need the mod ins
 The config file is `config/autopickup/autopickup-server.toml`. It is reloaded when the file changes, so a
 restart is not needed.
 
-| Key                         | Default             | Description                                                                       |
-|-----------------------------|---------------------|-----------------------------------------------------------------------------------|
-| `general.pickup_range`      | `5.0`               | Distance in blocks (0.5 to 16.0) around the player within which items are picked up. |
-| `general.blacklisted_items` | `["minecraft:dirt"]` | Item ids (`namespace:path`) that are never auto-picked up. Unknown ids are logged and skipped. |
+| Key                              | Default              | Description |
+|----------------------------------|----------------------|-------------|
+| `general.mode`                   | `MAGNET`             | `MAGNET` pulls nearby item entities in. `DIRECT` puts drops caused by the player (blocks they break, mobs they kill) straight into the inventory, with no scanning. `HYBRID` does both. |
+| `general.pickup_range`           | `5.0`                | Distance in blocks (0.5 to 16.0) around the player within which items are picked up (MAGNET). |
+| `general.scan_interval_ticks`    | `5`                  | Ticks between scans per player (1 to 100; 20 ticks = 1 second). Players are staggered. Use `1` for the pre-4.0 behaviour. |
+| `general.max_items_per_scan`     | `64`                 | Maximum item entities handled per scan (1 to 1024); the rest wait for the next scan. |
+| `general.require_line_of_sight`  | `false`              | MAGNET only: ignore items behind walls (one ray cast per item). |
+| `general.blacklisted_items`      | `["minecraft:dirt"]` | Item ids (`namespace:path`) that are never auto-picked up. Unknown ids are logged and skipped. |
+
+### Modes and limits
+
+- MAGNET picks up through vanilla `ItemEntity.playerTouch`, so pickup delay, item targets, `ItemEntityPickupEvent`,
+  statistics and advancements behave as usual. Spectators, dead players and fake players are skipped. It cannot tell
+  where an item came from, so it can also take items from nearby automated farms.
+- DIRECT only handles drops that have an identifiable player (the breaker of a block, or the killer of a mob, including
+  through projectiles). Dispensers, pistons, fire, farm output and player deaths are left alone. Creative players are
+  skipped (their inventory would delete the loot). Whatever does not fit spawns normally. Other mods can change or
+  cancel drops first (DIRECT runs at the lowest priority); the pickup event can veto individual stacks. DIRECT does not
+  collect experience yet.
+- HYBRID combines both, so MAGNET's farm caveat applies to it.
 
 Items that do not fit in the inventory are left in the world; a partially fitting stack is picked up as far as
 it fits.

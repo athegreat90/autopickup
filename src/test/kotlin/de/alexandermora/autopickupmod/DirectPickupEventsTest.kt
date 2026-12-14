@@ -1,14 +1,20 @@
 package de.alexandermora.autopickupmod
 
 import net.minecraft.SharedConstants
+import net.minecraft.core.BlockPos
 import net.minecraft.server.Bootstrap
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent
 import net.neoforged.neoforge.event.level.BlockDropsEvent
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Tag
@@ -119,7 +125,71 @@ class DirectPickupEventsTest {
         }
     }
 
+    @Test
+    fun `creative players are skipped so their loot is not deleted`() {
+        val drop = dropOf(fakeStack(5))
+        val drops = mutableListOf(drop)
+        val player = playerAccepting(5)
+        whenever(player.hasInfiniteMaterials()).thenReturn(true)
+
+        DirectPickupEvents.collect(player, drops)
+
+        assertEquals(listOf(drop), drops)
+        verify(player, never()).inventory
+    }
+
+    @Test
+    fun `mob drops are collected for the killing player but not for player deaths or other sources`() {
+        ModConfig.cachedMode = PickupMode.DIRECT
+        val killer = playerAccepting(1)
+        val source = mock(DamageSource::class.java)
+        whenever(source.entity).thenReturn(killer)
+
+        val mobDrops = mutableListOf(dropOf(fakeStack(1)))
+        DirectPickupEvents.onLivingDrops(livingDrops(mock(LivingEntity::class.java), source, mobDrops))
+        assertTrue(mobDrops.isEmpty())
+
+        val playerDeathDrops = mutableListOf(dropOf(fakeStack(1)))
+        DirectPickupEvents.onLivingDrops(livingDrops(playerAccepting(1), source, playerDeathDrops))
+        assertEquals(1, playerDeathDrops.size)
+
+        val unattributed = mock(DamageSource::class.java) // lava, fall damage, dispenser...
+        val otherDrops = mutableListOf(dropOf(fakeStack(1)))
+        DirectPickupEvents.onLivingDrops(livingDrops(mock(LivingEntity::class.java), unattributed, otherDrops))
+        assertEquals(1, otherDrops.size)
+
+        ModConfig.cachedMode = PickupMode.MAGNET
+        val magnetDrops = mutableListOf(dropOf(fakeStack(1)))
+        DirectPickupEvents.onLivingDrops(livingDrops(mock(LivingEntity::class.java), source, magnetDrops))
+        assertEquals(1, magnetDrops.size)
+    }
+
+    @Test
+    fun `a pickup Pre listener that forbids the pickup keeps the drop`() {
+        val listener = java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre> {
+            it.setCanPickup(net.minecraft.util.TriState.FALSE)
+        }
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener)
+        try {
+            val drop = dropOf(fakeStack(3))
+            val drops = mutableListOf(drop)
+            DirectPickupEvents.collect(playerAccepting(3), drops)
+            assertEquals(listOf(drop), drops)
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener)
+        }
+    }
+
     // --- helpers ---
+
+    private fun livingDrops(entity: LivingEntity, source: DamageSource, drops: MutableCollection<ItemEntity>): LivingDropsEvent {
+        val event = mock(LivingDropsEvent::class.java)
+        whenever(event.entity).thenReturn(entity)
+        whenever(event.source).thenReturn(source)
+        whenever(event.drops).thenReturn(drops)
+        return event
+    }
+
 
     /** Real ItemStacks cannot be built here (item components are not bound outside a running server). */
     private fun fakeStack(initial: Int): ItemStack {
@@ -149,6 +219,8 @@ class DirectPickupEventsTest {
             moved > 0
         }
         val player = mock(ServerPlayer::class.java)
+        whenever(player.level()).thenReturn(mock(ServerLevel::class.java))
+        whenever(player.blockPosition()).thenReturn(BlockPos.ZERO)
         whenever(player.isAlive).thenReturn(true)
         whenever(player.isSpectator).thenReturn(false)
         whenever(player.inventory).thenReturn(inventory)

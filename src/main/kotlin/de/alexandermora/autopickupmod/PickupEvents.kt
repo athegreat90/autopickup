@@ -3,7 +3,6 @@ package de.alexandermora.autopickupmod
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.neoforge.common.util.FakePlayer
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
 
 object PickupEvents {
@@ -12,7 +11,7 @@ object PickupEvents {
     fun onPlayerTick(event: PlayerTickEvent.Post) {
         val player = event.entity as? ServerPlayer ?: return
 
-        if (!ModConfig.cachedMode.magnet || !shouldScan(player.tickCount, player.id, ModConfig.cachedScanInterval) || !isEligible(player)) {
+        if (!ModConfig.cachedMode.magnet || !shouldScan(player.tickCount, player.id, ModConfig.cachedScanInterval) || !PickupService.isEligible(player)) {
             return
         }
 
@@ -35,7 +34,11 @@ object PickupEvents {
         val start = startIndex(player.tickCount / ModConfig.cachedScanInterval, size)
         for (n in 0 until budget) {
             val itemEntity = nearbyItems[(start + n) % size]
-            if (BlacklistHelper.isBlacklisted(itemEntity.item)) {
+            if (!PickupService.isCollectable(itemEntity.item)) {
+                continue
+            }
+
+            if (ModConfig.cachedRequireLineOfSight && !player.hasLineOfSight(itemEntity)) {
                 continue
             }
 
@@ -50,7 +53,4 @@ object PickupEvents {
         interval <= 1 || (tickCount + entityId) % interval == 0
 
     internal fun startIndex(scanNumber: Int, size: Int): Int = if (size == 0) 0 else Math.floorMod(scanNumber, size)
-
-    internal fun isEligible(player: ServerPlayer): Boolean =
-        player.isAlive && !player.isSpectator && player !is FakePlayer
 }

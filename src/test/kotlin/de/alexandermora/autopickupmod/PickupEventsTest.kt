@@ -33,6 +33,7 @@ class PickupEventsTest {
         ModConfig.cachedPickupRange = 5.0
         ModConfig.cachedScanInterval = 5
         ModConfig.cachedMaxItemsPerScan = 64
+        ModConfig.cachedRequireLineOfSight = false
     }
 
     @Test
@@ -116,9 +117,26 @@ class PickupEventsTest {
         )
 
         for (player in ineligible) {
-            assertFalse(PickupEvents.isEligible(player))
+            assertFalse(PickupService.isEligible(player))
         }
-        assertTrue(PickupEvents.isEligible(playerWithItems(listOf(), mock(Inventory::class.java))))
+        assertTrue(PickupService.isEligible(playerWithItems(listOf(), mock(Inventory::class.java))))
+    }
+
+    @Test
+    fun `onPlayerTick with line of sight required skips items behind walls`() {
+        ModConfig.cachedRequireLineOfSight = true
+        val visible = itemEntityWith(stackOf(mock(Item::class.java)))
+        val hidden = itemEntityWith(stackOf(mock(Item::class.java)))
+        val player = playerWithItems(listOf(visible, hidden), mock(Inventory::class.java))
+        whenever(player.hasLineOfSight(visible)).thenReturn(true)
+        whenever(player.hasLineOfSight(hidden)).thenReturn(false)
+        val event = mock(PlayerTickEvent.Post::class.java)
+        whenever(event.entity).thenReturn(player)
+
+        PickupEvents.onPlayerTick(event)
+
+        verify(visible).playerTouch(player)
+        verify(hidden, never()).playerTouch(player)
     }
 
     @Test
