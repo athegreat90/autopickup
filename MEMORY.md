@@ -259,3 +259,7 @@ the per-slice approach to inserting items); the sections above were brought up t
   control reached 0. NOT verified: any player-driven behaviour on 26.1.2 / 26.2 (no client for those versions was installed),
   other builds in the range (26.1.2.71-.130, 26.2.0.82-.95), and behavioural differences with identical signatures. The declared
   range is kept; the README says exactly this. Netty kqueue/epoll "Could not initialize class" log lines are vanilla noise.
+- Coverage after the DIRECT guard tests: lines 247/265 (93%), branches 141/180 (78%) from the full unit suite (was 221/265 and
+  114/180). `DirectPickupEvents` branches missed 18 -> 4. Two of my first tests were wrong, not the mod (nested Mockito
+  stubbing inside `thenReturn`; `playerAccepting(n)` caps per `add` call, not in total). The experience-award success path builds a
+  real `ExperienceOrb` and stays covered by the GameTests only. Next gaps: `PickupEvents` (14 branches), `BlacklistHelper` (5).
