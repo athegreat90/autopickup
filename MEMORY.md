@@ -168,3 +168,14 @@ publishing) are superseded by this work and get rewritten in the documentation p
   9). `RegisterGameTestsEvent` exists in 26.3 but needs a structure template and TestData wiring: a separate task.
   The "no `take` animation for DIRECT" gap stays: the drop entity is not in the world, so a take packet would
   reference an unknown entity id.
+- Phase 4 (slice 3, real-server verification): `runGameTestServer` works in 26.3. GameTests live in
+  `src/test/kotlin/.../AutoPickupGameTests.kt` (test source set is bound to the mod in the run configs, not shipped).
+  Wiring that worked: `@EventBusSubscriber` object; test functions via `RegisterEvent` for `Registries.TEST_FUNCTION`
+  (guarded with `containsKey`, the registry is filled twice); `RegisterGameTestsEvent` guarded with a once-flag
+  (fires twice into the same registries); structure `minecraft:empty`. Lessons: the helper's mock player defaults to
+  CREATIVE (so tests must `setGameMode(SURVIVAL)`, otherwise DIRECT skips and weak assertions pass vacuously); place
+  it in the test area for MAGNET range; the default config blacklists dirt, so use sand for block tests. Verified on a
+  real server: conservation (64 in inventory + 6 left for a 60+10 stone case) for DIRECT and MAGNET, full inventory
+  leaves the drop, creative skipped, a player-broken block goes to the inventory through the real event bus, a block
+  broken without a breaker still spawns its item. Still unverified: vein-miner/hammer mods (third-party), real
+  farms, HYBRID double-collection in-game.

@@ -14,7 +14,7 @@ Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` in bash) for every
 - `gradlew --refresh-dependencies` — refresh dependency cache if the IDE reports missing libraries.
 - `gradlew clean` — reset build outputs without touching source.
 - `gradlew runServer` — launch a dedicated server run configuration with this mod loaded (`--nogui`).
-- `gradlew runGameTestServer` — launch `GameTestServer` and run registered gametests (crashes if none are registered; there are currently none).
+- `gradlew runGameTestServer` — launch `GameTestServer` and run the in-game tests in `src/test/kotlin/.../AutoPickupGameTests.kt` (real server, real inventories; the test source set is part of the mod for run configs only, never in the jar). Takes ~3.5 min.
 - `gradlew test` — run the JUnit 5 unit tests. ModDevGradle's `unitTest` integration runs them inside the NeoForge environment (FMLLoader + Bootstrap), which tests touching Minecraft registries such as `BlacklistHelperTest` need. `gradlew build` also runs them.
 - `gradlew runData` — run the data generator (client data), reading from `src/main/resources` and writing to `src/generated/resources`.
 
