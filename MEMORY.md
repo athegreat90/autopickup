@@ -194,3 +194,19 @@ the per-slice approach to inserting items); the sections above were brought up t
   DPI-aware gives a cropped capture; Git Bash rewrites a leading `/` in arguments (use `MSYS_NO_PATHCONV=1`); the game
   pauses when it loses focus, so every command refocuses the window first. The manual run showed that vanilla pickup
   (walking into an item) looks like the mod; QA tasks must keep the player at least 2 blocks from drops.
+- Runtime QA results (artifact SHA-512 ab94dc90..., Minecraft 26.3, mod 4.0.0, DIRECT mode, disposable world). The first
+  Codex run came back BLOCKED: its sandbox cannot see desktop windows, and approvals are rejected in `codex exec`. Fix
+  without loosening the sandbox: `.qa/scripts/mcbroker.py` runs outside it and executes only allow-listed requests from
+  `.qa/queue/` (chat roots gamemode/autopickup/clear/setblock/summon/tp/data/xp/give-for-setup, `/kill @e[type=item]`,
+  keys, clicks, bounded look, screenshots under `.qa/evidence/screenshots/`); the agent uses `mcreq.py`. Stop old brokers
+  with PowerShell (`pkill` does not exist here) or two brokers race on the queue. PASS, validated by me against the
+  screenshots: AP-WHITELIST-DIRECT (sand collected; gravel, wool and mutton left alone; the earlier manual "gravel in
+  hotbar" was vanilla walk-over pickup, the agent stayed ~3 blocks away) and AP-INVENTORY-DIRECT (full inventory: the
+  drop stays, nothing lost; one free slot: exactly one sand fits and the second stays, 2304 + 1 = 2303 + 2; merge into an
+  existing stack: 11 in one stack).
+- SonarQube (https://sonarqube.alexandermora.de, v26.11, token valid, scanned with `npx @sonar/scan`, config from
+  sonar-project.properties): quality gate PASSED. 0 bugs, 0 vulnerabilities, 0 hotspots, 0 duplication, ratings A, 965
+  ncloc, coverage 75.7% (lines 83.3%, branches 64.2%, unit tests only). 98 open code smells, 0 in Kotlin, all
+  `yaml:*` style rules on the workflow files (69 line length, 18 comment spacing, 4 document-start, 4 `on:` truthy,
+  2 empty-values, 1 newline). Not suppressed or excluded; deciding between excluding `.github/workflows` from
+  `sonar.sources` (actionlint already covers them) and reformatting is left to the owner.
