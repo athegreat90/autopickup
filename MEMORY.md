@@ -140,3 +140,10 @@ publishing) are superseded by this work and get rewritten in the documentation p
   conservation invariant is vanilla's. Eligibility: alive, not spectator, not NeoForge `FakePlayer`. Creative players
   stay eligible (vanilla picks up for them too); making that configurable is Phase 7. Tests are still mock-based:
   a real-inventory GameTest for the invariant `original = inserted + remaining` is still missing (Phase 9).
+- Phase 3 (slice 1): `PlayerTickEvent.Post` replaces `EntityTickEvent.Post`. New keys `general.scan_interval_ticks`
+  (default 5) and `general.max_items_per_scan` (default 64). Decision: no special migration that keeps interval 1
+  for existing installs; the new key simply defaults to 5 and the changelog documents the cadence change (users can
+  set 1). Config values stay plain `@Volatile` fields (not one immutable snapshot object) to match the existing
+  pattern; torn reads between fields are harmless here. Stagger = `(tickCount + entityId) % interval`; budget start
+  offset rotates with the scan number. NOT measured yet: no spark/JFR numbers, so no CPU claim is made; only the
+  query count drops ~80% by construction (1 -> 5 ticks). Full `gradlew test` took 6-11 min on this machine.

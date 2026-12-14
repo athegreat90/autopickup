@@ -4,33 +4,37 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.item.ItemEntity
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.neoforge.common.util.FakePlayer
-import net.neoforged.neoforge.event.tick.EntityTickEvent
+import net.neoforged.neoforge.event.tick.PlayerTickEvent
 
 object PickupEvents {
 
     @SubscribeEvent
-    fun onEntityTick(event: EntityTickEvent.Post) {
+    fun onPlayerTick(event: PlayerTickEvent.Post) {
         val player = event.entity as? ServerPlayer ?: return
 
+        if (!shouldScan(player.tickCount, player.id, ModConfig.cachedScanInterval) || !isEligible(player)) {
+            return
+        }
+
         val serverLevel = player.level()
-
-        if (serverLevel.isClientSide) {
-            return
-        }
-
-        if (!isEligible(player)) {
-            return
-        }
-
-        val range = ModConfig.cachedPickupRange
-        val box = player.boundingBox.inflate(range)
+        val box = player.boundingBox.inflate(ModConfig.cachedPickupRange)
 
         val nearbyItems = serverLevel.getEntitiesOfClass(
             ItemEntity::class.java,
             box
         ) { item -> item.isAlive && !item.hasPickUpDelay() && !item.item.isEmpty }
 
-        for (itemEntity in nearbyItems) {
+        val size = nearbyItems.size
+        if (size == 0) {
+            return
+        }
+
+        // Budget: touch at most `max` items per scan, starting at a rotating offset so items that cannot be
+        // picked up (full inventory, cancelled by another mod) do not starve the ones behind them.
+        val budget = minOf(size, ModConfig.cachedMaxItemsPerScan)
+        val start = startIndex(player.tickCount / ModConfig.cachedScanInterval, size)
+        for (n in 0 until budget) {
+            val itemEntity = nearbyItems[(start + n) % size]
             if (BlacklistHelper.isBlacklisted(itemEntity.item)) {
                 continue
             }
@@ -40,6 +44,12 @@ object PickupEvents {
             itemEntity.playerTouch(player)
         }
     }
+
+    /** Players are staggered by entity id so they do not all scan on the same tick. */
+    internal fun shouldScan(tickCount: Int, entityId: Int, interval: Int): Boolean =
+        interval <= 1 || (tickCount + entityId) % interval == 0
+
+    internal fun startIndex(scanNumber: Int, size: Int): Int = if (size == 0) 0 else Math.floorMod(scanNumber, size)
 
     internal fun isEligible(player: ServerPlayer): Boolean =
         player.isAlive && !player.isSpectator && player !is FakePlayer

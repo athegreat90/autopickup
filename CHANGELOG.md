@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   was discarded anyway, destroying the remainder. The entity is now discarded only when nothing is left.
 
 ### Changed
+- **Behaviour change:** players are scanned every 5 ticks instead of every tick (`general.scan_interval_ticks`,
+  1-100), staggered by entity id, and at most `general.max_items_per_scan` (default 64) items are handled per scan,
+  rotating the start offset so unpickable items cannot starve the rest. Set the interval to 1 for the old cadence.
+- Pickup runs on `PlayerTickEvent.Post` instead of `EntityTickEvent.Post`, which fired for every entity.
 - Pickup now calls vanilla `ItemEntity.playerTouch`, so `ItemEntityPickupEvent` Pre/Post, item targets,
   statistics, advancements and the pickup animation behave as for a normal pickup. Spectators, dead players and
   fake players are skipped.
