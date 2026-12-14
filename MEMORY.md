@@ -239,3 +239,9 @@ the per-slice approach to inserting items); the sections above were brought up t
   because `runGameTestServer` loads the dev `run/config/autopickup/autopickup-server.toml` (where manual QA set
   `direct_block_experience = true`). Not a mod regression: the test relied on the default. It now pins the option and restores
   it. Lesson: GameTests and manual QA share `run/config`, so tests must set their own preconditions.
+- AP-LOCKED-TOGGLE: PASS (validated). With `allow_player_toggle=false`, `/autopickup off`, `toggle` and `on` all answer "The server
+  does not allow changing auto pickup."; status stays on; DIRECT pickup still works.
+- AP-LOS-MAGNET: PASS (validated), plus my own control. MAGNET with `require_line_of_sight=true`: an open-air item 3.5 blocks away
+  is collected; an item behind a 3x2 stone wall stayed on the ground (age 433 s, OnGround). Control: flipping the option to false
+  (hot reload, ~8 s) pulled the same walled-off sand into the inventory, so the wall was the reason. The dev config was restored to
+  DIRECT / line of sight off / toggle allowed afterwards. Reconnect was NOT automated: `mcctl.py` cannot locate menu buttons.
