@@ -8,6 +8,12 @@ object ModConfig {
     val SPEC: ModConfigSpec
 
     @JvmField
+    val ENABLED: ModConfigSpec.BooleanValue
+
+    @JvmField
+    val ALLOW_PLAYER_TOGGLE: ModConfigSpec.BooleanValue
+
+    @JvmField
     val MODE: ModConfigSpec.EnumValue<PickupMode>
 
     @JvmField
@@ -39,6 +45,14 @@ object ModConfig {
 
     @JvmField
     val BLACKLISTED_ITEMS: ModConfigSpec.ConfigValue<List<String>>
+
+    @Volatile
+    @JvmField
+    var cachedEnabled: Boolean = true
+
+    @Volatile
+    @JvmField
+    var cachedAllowPlayerToggle: Boolean = true
 
     @Volatile
     @JvmField
@@ -88,6 +102,14 @@ object ModConfig {
         val builder = ModConfigSpec.Builder()
 
         builder.push("general")
+
+        ENABLED = builder
+            .comment("Master switch for the whole mod.")
+            .define("enabled", true)
+
+        ALLOW_PLAYER_TOGGLE = builder
+            .comment("Let players switch their own auto pickup off with /autopickup. If false, everyone follows the server.")
+            .define("allow_player_toggle", true)
 
         MODE = builder
             .comment(

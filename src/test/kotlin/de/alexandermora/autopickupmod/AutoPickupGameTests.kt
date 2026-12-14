@@ -46,6 +46,7 @@ object AutoPickupGameTests {
         "direct_block_experience_repairs_mending_then_gives_the_rest" to Consumer { directExperienceMending(it) },
         "direct_block_experience_is_untouched_when_disabled" to Consumer { directExperienceDisabled(it) },
         "magnet_collects_experience_orbs" to Consumer { magnetOrbs(it) },
+        "command_toggles_the_player_preference" to Consumer { commandToggle(it) },
     )
 
     private var testsRegistered = false
@@ -293,6 +294,23 @@ object AutoPickupGameTests {
         } finally {
             ModConfig.cachedScanInterval = previousInterval
             ModConfig.cachedMagnetExperience = previousOrbs
+        }
+        helper.succeed()
+    }
+
+    private fun commandToggle(helper: GameTestHelper) {
+        val player = survivalPlayer(helper)
+        val commands = helper.level.server.commands
+        try {
+            commands.performPrefixedCommand(player.createCommandSourceStack(), "autopickup off")
+            check(helper, !PlayerPreferences.current.isEnabled(player.uuid), "player must be opted out after /autopickup off")
+            check(helper, !PickupService.isEligible(player), "an opted-out player must not be eligible")
+
+            commands.performPrefixedCommand(player.createCommandSourceStack(), "autopickup toggle")
+            check(helper, PlayerPreferences.current.isEnabled(player.uuid), "toggle must switch back on")
+            check(helper, PickupService.isEligible(player), "the player must be eligible again")
+        } finally {
+            PlayerPreferences.current.setEnabled(player.uuid, true)
         }
         helper.succeed()
     }

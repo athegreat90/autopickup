@@ -14,7 +14,8 @@ import net.neoforged.neoforge.event.EventHooks
 object PickupService {
 
     fun isEligible(player: ServerPlayer): Boolean =
-        player.isAlive && !player.isSpectator && player !is FakePlayer
+        ModConfig.cachedEnabled && player.isAlive && !player.isSpectator && player !is FakePlayer &&
+            PlayerPreferences.isEnabledFor(player.uuid)
 
     fun isCollectable(stack: ItemStack): Boolean = BlacklistHelper.isAllowed(stack)
 

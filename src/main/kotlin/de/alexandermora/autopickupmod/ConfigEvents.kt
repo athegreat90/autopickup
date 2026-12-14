@@ -21,6 +21,8 @@ object ConfigEvents {
             return
         }
 
+        ModConfig.cachedEnabled = ModConfig.ENABLED.get()
+        ModConfig.cachedAllowPlayerToggle = ModConfig.ALLOW_PLAYER_TOGGLE.get()
         ModConfig.cachedMode = ModConfig.MODE.get()
         ModConfig.cachedPickupRange = ModConfig.PICKUP_RANGE.get()
         ModConfig.cachedScanInterval = ModConfig.SCAN_INTERVAL_TICKS.get()

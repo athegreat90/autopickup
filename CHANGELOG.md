@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   player deaths are left alone. HYBRID runs both. MAGNET keeps the previous behaviour.
 
 ### Added (continued)
+- `/autopickup [on|off|toggle|status]`: players can opt out; stored per UUID in the world data. New keys
+  `general.enabled` (master switch) and `general.allow_player_toggle`.
+- Removed the unused `examplemod` language file.
 - `general.player_drop_protection_ticks`, `collect_experience_orbs`, `direct_block_experience`,
   `direct_mob_experience` and `whitelisted_items` (the blacklist wins over the whitelist). Experience goes through
   vanilla `ExperienceOrb.playerTouch`, so `PlayerXpEvent.PickupXp` and Mending behave as usual.

@@ -192,3 +192,15 @@ publishing) are superseded by this work and get rewritten in the documentation p
   `mending_support` option: Mending is vanilla behaviour of the orb path, not something to toggle.
   Still open: per-player preferences + commands (Phases 7-8), config migration, mob XP in-game test, third-party
   vein-miner mods, take-animation for DIRECT (no entity in the world, deliberately skipped).
+- Phase 7-8 core (slice 6): per-player preference = set of opted-out UUIDs in a `SavedData`
+  (`PlayerPreferences`, `SavedDataType(id, Supplier, Codec)`), loaded on `ServerStartedEvent` into a volatile
+  `current` so the tick path never touches `DimensionDataStorage`. Only opt-outs are stored. Resolution order
+  implemented: `general.enabled` (server) -> `allow_player_toggle` (if false everyone follows the server) -> player
+  choice. Commands: `/autopickup [on|off|toggle|status]` for everyone; messages use
+  `Component.translatableWithFallback` because clients without the mod cannot resolve keys (so no lang entries for
+  them). DELIBERATELY not built: admin subcommands and per-player admin overrides, `/autopickup mode|range|xp`
+  (they need per-player value storage and a permission model; the TOML hot reload already covers server-wide
+  changes). Config migration is also not needed: keys are only added with defaults, and none was renamed.
+  Verified on a real server: `/autopickup off` and `toggle` through the dispatcher change eligibility (13/13
+  GameTests); codec round trip and dirty-flag covered by unit tests. Restart persistence relies on vanilla
+  `SavedData` saving and was not exercised across a real restart.

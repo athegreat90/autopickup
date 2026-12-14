@@ -27,6 +27,8 @@ restart is not needed.
 
 | Key                              | Default              | Description |
 |----------------------------------|----------------------|-------------|
+| `general.enabled`                | `true`               | Master switch for the whole mod. |
+| `general.allow_player_toggle`    | `true`               | Let players opt out with `/autopickup`. If `false`, everyone follows the server. |
 | `general.mode`                   | `MAGNET`             | `MAGNET` pulls nearby item entities in. `DIRECT` puts drops caused by the player (blocks they break, mobs they kill) straight into the inventory, with no scanning. `HYBRID` does both. |
 | `general.pickup_range`           | `5.0`                | Distance in blocks (0.5 to 16.0) around the player within which items are picked up (MAGNET). |
 | `general.scan_interval_ticks`    | `5`                  | Ticks between scans per player (1 to 100; 20 ticks = 1 second). Players are staggered. Use `1` for the pre-4.0 behaviour. |
@@ -38,6 +40,13 @@ restart is not needed.
 | `general.direct_mob_experience` | `false` | DIRECT only: same for mobs the player kills. |
 | `general.whitelisted_items` | `[]` | If not empty, only these items are auto-picked up. The blacklist always wins. |
 | `general.blacklisted_items`      | `["minecraft:dirt"]` | Item ids (`namespace:path`) that are never auto-picked up. Unknown ids are logged and skipped. |
+
+### Commands
+
+Any player can use `/autopickup` (shows the status), `/autopickup on`, `off`, `toggle` and `status`. The choice is
+stored per player UUID in the world data and survives restarts. Messages work for clients without the mod.
+There are no admin commands: edit the config file (it reloads automatically) to change server-wide behaviour, and
+set `allow_player_toggle = false` to forbid opting out. Per-player overrides by an admin are not implemented.
 
 ### Modes and limits
 
