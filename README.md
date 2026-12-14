@@ -1,9 +1,11 @@
 # Auto Pickup Mod
 
-A server-side [NeoForge](https://neoforged.net/) mod that automatically pulls nearby dropped items into a
-player's inventory. Pickup range and an item blacklist are configurable.
+A server-side [NeoForge](https://neoforged.net/) mod that puts items into a player's inventory automatically. It has
+three collection modes (`MAGNET`, `DIRECT`, `HYBRID`), optional experience and Mending support, item filters, a
+protection window for items players throw, and a `/autopickup` command so players can opt out.
 
-Pickup logic runs on **dedicated servers only**. Players do not need the mod installed on their client.
+Pickup logic runs on **dedicated servers only**. Players do not need the mod installed on their client. The mod
+requires [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) on the server.
 
 ## Requirements
 
@@ -63,12 +65,52 @@ set `allow_player_toggle = false` to forbid opting out. Per-player overrides by 
 Items that do not fit in the inventory are left in the world; a partially fitting stack is picked up as far as
 it fits.
 
+### Upgrading from 3.x
+
+Nothing has to be migrated: your `pickup_range` and `blacklisted_items` keep working, and the new keys are added with
+their defaults the next time the server writes the file. Two defaults change what you will notice:
+
+- Players are scanned every **5 ticks** instead of every tick (`general.scan_interval_ticks`). Set it to `1` to get the
+  old cadence back.
+- Items thrown by a player are left alone for 100 ticks (`general.player_drop_protection_ticks`; set `0` to disable).
+
+To roll back, install the 3.1.1 jar from GitHub Releases; the extra keys in the config file are ignored by it.
+
+### Compatibility and known limits
+
+- Built against Minecraft 26.3 / NeoForge 26.3.0.83 and declared for 26.1.2 to 26.3 (NeoForge 26.1.2.109 or newer).
+  Only 26.3 has been run; 26.1.2 and 26.2 are declared but untested.
+- No third-party mod is required or specially supported. Mods that harvest several blocks at once (vein miners,
+  hammers, tree choppers) work with DIRECT only if they fire NeoForge's block-drop event with the player as the
+  breaker, which has not been verified with any specific mod.
+- MAGNET cannot tell where an item came from, so it can take output from automated farms inside the pickup range.
+  DIRECT leaves unattributed drops (dispensers, pistons, fire) alone. HYBRID inherits MAGNET's caveat.
+- DIRECT does not play the item "fly to the player" animation, because the drop does not exist in the world yet.
+- Admin overrides per player and `/autopickup mode|range|xp` are not implemented; use the config file.
+
+### Performance
+
+The 4.0 scanning model (player tick event, 5-tick interval, per-scan budget, no work in DIRECT mode) issues roughly
+80% fewer proximity queries than the 3.x per-tick scan by construction. **No CPU, MSPT or allocation measurements
+have been taken yet**, so no speed-up is claimed. To measure it yourself, profile a dedicated server with
+[spark](https://spark.lucko.me/) while changing `scan_interval_ticks` and `mode`.
+
+### Troubleshooting
+
+- *Nothing is picked up:* check `general.enabled`, the mode, `/autopickup status`, the whitelist and the blacklist
+  (the default blacklist contains `minecraft:dirt`), and that the player is not in creative or spectator mode.
+- *The server does not start:* KotlinLangForge is missing or too old.
+- *Items are picked up late:* lower `scan_interval_ticks`, or use `DIRECT`/`HYBRID`.
+- *Config warnings in the log:* unknown or malformed item ids are logged and skipped.
+
 ## Building and testing
 
 Use the Gradle wrapper (`gradlew.bat` on Windows, `./gradlew` elsewhere):
 
 - `gradlew build` — compile and package the mod jar.
-- `gradlew test` — run the JUnit 5 unit tests inside the NeoForge environment (also part of `build`).
+- `gradlew test` — run the JUnit 5 unit tests inside the NeoForge environment (also part of `build`); writes the
+  JaCoCo report to `build/reports/jacoco/test/`.
+- `gradlew runGameTestServer` — run the in-game tests on a real server (about 3.5 minutes).
 - `gradlew runServer` — start a dedicated server with the mod loaded.
 - `gradlew --refresh-dependencies` — refresh the dependency cache if your IDE reports missing libraries.
 - `gradlew clean` — reset build outputs without touching source.

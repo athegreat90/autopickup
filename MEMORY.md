@@ -1,6 +1,7 @@
-# Decisions behind this change
+# Decisions behind this project
 
-Record of why the repo's branches and the mod's source language changed, for future contributors.
+Record of why things are the way they are (versions, release automation, language, and the 4.0 redesign), for future
+contributors. Current behaviour is documented in README.md and CLAUDE.md; the changelog lists what changed.
 
 ## Version 26.3 support
 
@@ -15,35 +16,24 @@ Record of why the repo's branches and the mod's source language changed, for fut
 - ModDevGradle plugin (2.0.147) remains compatible.
 - No code changes were required; compatibility verified through `./gradlew build` and `./gradlew runServer`.
 
-## Release automation
+## Release automation (current, since 4.0)
 
-- `.github/workflows/release.yml` ("Create release") runs on push to `26` when `src/**`, `build.gradle` or
-  `gradle.properties` change, and on manual `workflow_dispatch` (only on `26`). It first runs `./gradlew build`;
-  only if that passes does it release.
-- Versioning: if the `mod_version` in `gradle.properties` has no release/tag yet it is released as is (use this for
-  manual minor/major bumps); otherwise the patch number is bumped automatically and committed to `26` as
-  `chore: release X.Y.Z [skip ci]`, and the release targets that commit.
-- The bump commit and release use the default `GITHUB_TOKEN` (no PAT needed). Because they do not trigger other
-  workflows (no loop), `release.yml` calls `publish.yml` directly (`workflow_call`) after creating the release.
-  This needs `26` to allow pushes from `github-actions` (no branch protection at the time of writing).
-- `.github/workflows/publish.yml` remains the single place that publishes to Modrinth. It runs via
-  `workflow_call` from `release.yml` and on `release: published` (so manually created releases publish too).
-  It checks out the release tag and reads name, body and pre-release flag from the release itself.
-  Pre-releases are published as `beta`.
-- Keep `game-versions` in `publish.yml` in sync with `minecraft_version_range` in `gradle.properties`
-  (`26.3` was added alongside the 26.3 support).
-- Delivery of this automation used short-lived branches merged into `26` through PRs (squash-merged).
+- Authoritative description: README "Distribution" and CLAUDE.md "Build & run commands". Summary: `release.yml` runs on
+  push to `main` when `src/**`, `build.gradle` or `gradle.properties` change, and on manual dispatch (optionally as a
+  pre-release). Nothing is committed back (`main` is protected); the version is computed in the workflow and passed
+  as `-Pmod_version`. An unreleased `mod_version` is released as is, otherwise the patch after the highest
+  `MAJOR.MINOR.*` tag/release (drafts included) is used.
+- GitHub Releases is the only distribution channel. Modrinth publishing was removed in 4.0 (it was the single place that
+  published there); no CurseForge or Maven publishing.
+- Keep `minecraft_version_range` in `gradle.properties` aligned with the versions stated in `release.yml`'s release notes
+  and in the README.
+- Delivery used short-lived branches merged through PRs.
 
-## Branch consolidation
+## Branch history
 
-- The repo moved from three branches (`main`, `26.1`, `26.2`) to two: `main` and `26`. `26` was created
-  from `26.2` (a strict superset of `26.1`), replacing the per-minor-version branch naming so the branch
-  doesn't need to be re-cut every time the targeted NeoForge minor version bumps.
-- `26` became the new GitHub default branch, replacing `26.1`.
-- `main` was deliberately **left untouched** (not fast-forwarded to match `26`) — it continues to exist as
-  a branch name only, not as a mirror of current development.
-- `26.1`, `26.2`, and the `feat/Kotlin-Migration` branch used for this change were deleted (locally and on
-  `origin`) once merged.
+- The repo once had `main`, `26.1`, `26.2` and later `26`; all development is now on `main` (the default branch), with
+  short-lived feature branches. The unmerged remote branch `feat/sonar-curseforge` is the origin of the Sonar/JaCoCo
+  design reused in 4.0; its CurseForge parts and Python release scripts were deliberately not adopted.
 
 ## Kotlin migration
 
@@ -71,10 +61,8 @@ Record of why the repo's branches and the mod's source language changed, for fut
   `BlacklistHelper.rebuildCacheFromList` (skips unknown/invalid blacklist ids) and
   `ServerAutoPickupMod`'s config-folder creation (logs and continues into config registration on failure
   instead of crashing mod startup).
-- `.github/workflows/publish.yml` now declares a required Modrinth dependency on `kotlin-lang-forge`
-  (KLF's own Modrinth project) via mc-publish's `dependencies` input — since the mod only `implementation`s
-  the KLF jar rather than `jarJar`-embedding it, players installing from Modrinth need KLF installed
-  separately or the mod won't load.
+- KLF is only `implementation`, not `jarJar`-embedded, so players must install it separately or the mod won't load
+  (the README and the release notes say so).
 
 - The repo moved from three branches (`main`, `26.1`, `26.2`) to two: `main` and `26`. `26` was created
   from `26.2` (a strict superset of `26.1`), replacing the per-minor-version branch naming so the branch
@@ -85,40 +73,10 @@ Record of why the repo's branches and the mod's source language changed, for fut
 - `26.1`, `26.2`, and the `feat/Kotlin-Migration` branch used for this change were deleted (locally and on
   `origin`) once merged.
 
-## Kotlin migration
-
-- The mod's source (`src/main/java` → `src/main/kotlin`, `src/test/java` → `src/test/kotlin`) was migrated
-  from Java to Kotlin, using [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) (KLF) as the
-  NeoForge Kotlin language adapter (`modLoader="klf"` / `loaderVersion="[1,)"` in `neoforge.mods.toml`,
-  dependency `dev.nyon:KotlinLangForge:2.14.1-k2.4.20-3.1+neoforge` from `https://repo.nyon.dev/releases`).
-- This was a language migration only — not a response to a bug or limitation in the prior Java code.
-- `build.gradle` / `settings.gradle` were deliberately **kept as Groovy**, not converted to Kotlin DSL
-  (`.kts`) — only the mod's own source was migrated, to minimize build-tooling risk.
-- What were static-only Java classes (`ModConfig`, `ConfigEvents`, `BlacklistHelper`, `PickupEvents`)
-  became Kotlin `object`s; NeoForge event-bus registration switched from `modBus.register(X.class)` to
-  `modBus.register(X)` (the singleton instance) — no `@JvmStatic` needed on `@SubscribeEvent` methods.
-  Former package-private methods became Kotlin `internal`, relying on Kotlin's default main/test "friend"
-  association so tests can still call them directly.
-- Tests kept plain JUnit 5 + Mockito (`org.mockito.Mockito.mock(...)` / `` `when`(...) `` called from
-  Kotlin) — no new test dependency (e.g. `mockito-kotlin`) was introduced.
-- The `feat/Kotlin-Migration` → `26` PR was merged with a regular merge commit (not squashed), to preserve
-  the migration's commit history on `26`.
-- `mod_version` was bumped from `2.0.0-rc1` to `3.0.0-RC1` as part of this change — treated as a major,
-  breaking release because server operators now need the KLF mod installed alongside this one for the jar
-  to load at all.
-- Error handling in the migrated Kotlin sources prefers `runCatching` over `try`/`catch`, and skips a
-  single invalid/missing item (logging a warning) rather than aborting the whole operation — see
-  `BlacklistHelper.rebuildCacheFromList` (skips unknown/invalid blacklist ids) and
-  `ServerAutoPickupMod`'s config-folder creation (logs and continues into config registration on failure
-  instead of crashing mod startup).
-- `.github/workflows/publish.yml` now declares a required Modrinth dependency on `kotlin-lang-forge`
-  (KLF's own Modrinth project) via mc-publish's `dependencies` input — since the mod only `implementation`s
-  the KLF jar rather than `jarJar`-embedding it, players installing from Modrinth need KLF installed
-  separately or the mod won't load.
 ## 4.0 work (branch `feat/autopickup-performance-hybrid`)
 
-Decisions are appended here as they are made. Stale sections above (branch `26`, commit-back bump, Modrinth
-publishing) are superseded by this work and get rewritten in the documentation phase.
+Decisions are appended here as they were made, in order. Where an entry is later superseded it says so (for example
+the per-slice approach to inserting items); the sections above were brought up to date at the end of the 4.0 work.
 
 - 2026-12-14, Phase 0: all work lives on `feat/autopickup-performance-hybrid`, never on `main`; local commits only.
 - `CHANGELOG.md` was reconstructed from the 32 commits and 4 tags (`2.0.0-rc1`, `3.0.0-RC1`, `3.1.0`, `3.1.1`) and
@@ -221,3 +179,11 @@ publishing) are superseded by this work and get rewritten in the documentation p
   parse Gradle manifests without a submission step, so it would be noise), Gradle dependency verification (NeoForge
   and Minecraft artifacts are generated per build, metadata would be huge and brittle) and a CycloneDX SBOM (extra
   plugin, no consumer yet). Lint: actionlint is clean; the workflows have NOT been run on GitHub (no push authorized).
+- Phase 13 (final slice): version 4.0.0 chosen as a major because of the new config schema, modes, commands and the
+  scan-cadence change, even though old configs keep working (SemVer: behaviour change for operators, new public
+  surface). CHANGELOG now has a dated 4.0.0 entry; the date is the planned release day and the tag only exists once
+  the release workflow runs on `main`. Removed template leftovers (`maven-publish`/`publishing{}`, example
+  dependencies, `localRuntime`, unused parchment properties, `examplemod` lang). Licensing untouched
+  (`mod_license=All Rights Reserved`). Performance section in the README states that nothing was measured. Final
+  state of what is NOT verified: Sonar gate (server unreachable), the workflows on GitHub (never pushed), MC 26.1.2
+  and 26.2 runtime, third-party mods, benchmarks, restart persistence of `PlayerPreferences`.

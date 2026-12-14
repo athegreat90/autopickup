@@ -6,60 +6,62 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-### Fixed
-- Item loss on partial pickup: `Inventory.add` returns `true` when only part of a stack fits, and the item entity
-  was discarded anyway, destroying the remainder. The entity is now discarded only when nothing is left.
+## [4.0.0] - 2026-12-14
+
+Major release: new configuration keys, three collection modes and commands. Existing 3.x configs keep working
+(see *Upgrade notes*). GitHub Releases is now the only distribution channel.
+
+### Upgrade notes
+- Players are scanned every **5 ticks** instead of every tick (`general.scan_interval_ticks`). Set it to `1` for the
+  old cadence.
+- Items thrown by a player are left alone by MAGNET for 100 ticks (`general.player_drop_protection_ticks`, `0`
+  disables).
+- The default mode is `MAGNET`, which keeps the 3.x behaviour. New keys are added with defaults; nothing is renamed or
+  removed, so no migration is needed and the 3.1.1 jar still starts with a 4.0 config.
+- Download the jar from [GitHub Releases](https://github.com/athegreat90/autopickup/releases). KotlinLangForge is still
+  required.
 
 ### Added
-- `general.mode` (`MAGNET` default, `DIRECT`, `HYBRID`). DIRECT moves drops caused by a player (block breaking via
-  `BlockDropsEvent`, mob kills via `LivingDropsEvent`) into the inventory before the item entities spawn, with no
-  world scanning; what does not fit spawns normally. Drops with no player (dispensers, pistons, fire, farms) and
-  player deaths are left alone. HYBRID runs both. MAGNET keeps the previous behaviour.
-
-### Added (continued)
-- `/autopickup [on|off|toggle|status]`: players can opt out; stored per UUID in the world data. New keys
-  `general.enabled` (master switch) and `general.allow_player_toggle`.
-- Removed the unused `examplemod` language file.
-- `general.player_drop_protection_ticks`, `collect_experience_orbs`, `direct_block_experience`,
-  `direct_mob_experience` and `whitelisted_items` (the blacklist wins over the whitelist). Experience goes through
-  vanilla `ExperienceOrb.playerTouch`, so `PlayerXpEvent.PickupXp` and Mending behave as usual.
-- GameTests that run on a real server with real inventories (`gradlew runGameTestServer`): item conservation on
-  partial insertion (DIRECT and MAGNET), full inventory, creative skip, block break by a player vs without a breaker,
-  HYBRID without double collection, and config cache refresh from the loaded spec.
-- `general.require_line_of_sight` for MAGNET.
+- `general.mode`: `MAGNET` (default), `DIRECT` and `HYBRID`. DIRECT moves drops caused by a player (blocks they break,
+  mobs they kill, including through projectiles) into the inventory before the item entities spawn, with no world
+  scanning. What does not fit spawns normally. Drops without a player (dispensers, pistons, fire, farms) and player
+  deaths are left alone; creative players are skipped.
+- `general.scan_interval_ticks`, `max_items_per_scan` (rotating start offset so unpickable items cannot starve the
+  rest) and `require_line_of_sight`.
+- `general.player_drop_protection_ticks`, `whitelisted_items` (the blacklist always wins), `enabled` and
+  `allow_player_toggle`.
+- Experience: `collect_experience_orbs` (MAGNET), `direct_block_experience` and `direct_mob_experience` (DIRECT), all
+  off by default. They go through vanilla `ExperienceOrb.playerTouch`, so `PlayerXpEvent.PickupXp` and Mending work as
+  usual.
+- `/autopickup [on|off|toggle|status]`: players can opt out; stored per UUID in the world data; messages work for
+  clients without the mod.
 - DIRECT fires `ItemEntityPickupEvent.Pre/Post`, awards the picked-up statistic and plays the pickup sound.
-
-### Fixed (continued)
-- DIRECT skips creative players, whose inventory would delete the loot instead of spawning it.
+- In-game tests (`gradlew runGameTestServer`) on a real server and inventories: item conservation on partial
+  insertion (DIRECT and MAGNET), full inventory, creative skip, block break with and without a player, HYBRID without
+  double collection, config refresh, Mending, XP orbs and the command. JaCoCo coverage report (83% of lines from unit
+  tests alone).
+- CI/CD: SonarQube analysis with a mandatory Quality Gate before releasing (design reused from the unmerged
+  `feat/sonar-curseforge` branch, without CurseForge), SHA-512 checksums, a build provenance attestation, draft
+  release verified against the uploaded bytes before publishing, Dependabot for Actions and Gradle.
+- This changelog, reconstructed from the git history, and `docs/BASELINE.md` with the pre-4.0 measurements.
 
 ### Changed
-- **Behaviour change:** players are scanned every 5 ticks instead of every tick (`general.scan_interval_ticks`,
-  1-100), staggered by entity id, and at most `general.max_items_per_scan` (default 64) items are handled per scan,
-  rotating the start offset so unpickable items cannot starve the rest. Set the interval to 1 for the old cadence.
-- Pickup runs on `PlayerTickEvent.Post` instead of `EntityTickEvent.Post`, which fired for every entity.
-- Pickup now calls vanilla `ItemEntity.playerTouch`, so `ItemEntityPickupEvent` Pre/Post, item targets,
-  statistics, advancements and the pickup animation behave as for a normal pickup. Spectators, dead players and
-  fake players are skipped.
+- Pickup runs on `PlayerTickEvent.Post` instead of `EntityTickEvent.Post` (which fired for every entity) and calls
+  vanilla `ItemEntity.playerTouch`, so pickup delay, item targets, `ItemEntityPickupEvent`, statistics and
+  advancements behave as for a normal pickup. Spectators, dead players and fake players are skipped.
+- `build.yml` runs on pull requests and manual dispatch instead of every push; documentation-only pull requests skip
+  the build. `main` is built once, by the release workflow, which no longer rebuilds anywhere else and verifies the
+  jar's embedded mod version.
+- Documentation rewritten (README, CLAUDE.md, MEMORY.md); unused template code and the `examplemod` language file were
+  removed.
 
-### Added (CI/CD)
-- JaCoCo XML coverage report, SonarQube analysis and a mandatory Quality Gate before releasing (reused from the
-  unmerged `feat/sonar-curseforge` branch, without its CurseForge parts).
-- Releases now publish `autopickupmod-X.Y.Z.jar` and `autopickupmod-X.Y.Z.jar.sha512`, a build provenance
-  attestation, and are staged as a draft, verified against the uploaded bytes and only then published.
-- Dependabot for GitHub Actions and Gradle.
-
-### Changed (CI/CD)
-- `build.yml` runs on pull requests (and manually) instead of every push; documentation-only pull requests skip
-  the build. `main` is built once, by the release workflow.
-- The release workflow no longer rebuilds or retests anywhere else, and verifies the embedded mod version.
+### Fixed
+- Item loss on partial pickup: `Inventory.add` returns `true` when only part of a stack fits, and the item entity was
+  discarded anyway, destroying the remainder.
 
 ### Removed
 - Modrinth publishing: `publish.yml`, the `mc-publish` action and the `publish` job of the release workflow.
-  GitHub Releases is now the only distribution channel.
-
-### Added
-- This changelog, reconstructed from the git history and tags.
-- `docs/BASELINE.md` with the build, test and CI measurements taken before the 4.0 work.
+- The unused `maven-publish` publication and template example dependencies from `build.gradle`.
 
 ## [3.1.1] - 2026-10-18
 
@@ -111,7 +113,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - Upgraded to Minecraft / NeoForge 26.1.2 and Java 25.
 
-[Unreleased]: https://github.com/athegreat90/autopickup/compare/3.1.1...HEAD
+[Unreleased]: https://github.com/athegreat90/autopickup/compare/4.0.0...HEAD
+[4.0.0]: https://github.com/athegreat90/autopickup/compare/3.1.1...4.0.0
 [3.1.1]: https://github.com/athegreat90/autopickup/compare/3.1.0...3.1.1
 [3.1.0]: https://github.com/athegreat90/autopickup/compare/3.0.0-RC1...3.1.0
 [3.0.0-RC1]: https://github.com/athegreat90/autopickup/compare/2.0.0-rc1...3.0.0-RC1
