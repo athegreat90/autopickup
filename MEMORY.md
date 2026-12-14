@@ -245,3 +245,8 @@ the per-slice approach to inserting items); the sections above were brought up t
   is collected; an item behind a 3x2 stone wall stayed on the ground (age 433 s, OnGround). Control: flipping the option to false
   (hot reload, ~8 s) pulled the same walled-off sand into the inventory, so the wall was the reason. The dev config was restored to
   DIRECT / line of sight off / toggle allowed afterwards. Reconnect was NOT automated: `mcctl.py` cannot locate menu buttons.
+- Benchmark (phase 10) run, written up in `docs/PERFORMANCE.md`: `/tick query` windows with 16 hovering blacklisted dirt items
+  (the intended 64 did not all spawn: chat input drops commands; spawn by chained `/execute as @e[type=item] at @s run summon`
+  doublings is the fast way, one summon per chat message took ~3 s each). Result: all configs within the ~0.4 ms drift of the
+  baseline except MAGNET every tick (+0.3 to +0.8 ms, a hint only). No speed-up is claimed; the README already says so. A
+  focused spark/JFR run with hundreds of items would be the real test.

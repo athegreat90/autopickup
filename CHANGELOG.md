@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Unit tests for the `/autopickup` command (status, on, off, toggle, locked by the server, master switch off): the
   class had no unit coverage (0% -> 21 of 22 lines, 10 of 12 branches).
 
+- `docs/PERFORMANCE.md`: first MSPT measurement of the pickup modes (16 items, noisy, no speed-up claimed) and the script
+  that produced it (`.qa/scripts/bench.py`).
+
 ### Changed
 - SonarQube no longer analyzes `.github/workflows` (98 yaml style smells such as the 80-column limit and `on:`); the
   workflows stay covered by `actionlint`.
