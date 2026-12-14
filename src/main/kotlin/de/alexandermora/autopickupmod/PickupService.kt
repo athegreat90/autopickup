@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
+import net.minecraft.world.entity.ExperienceOrb
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.neoforged.neoforge.common.util.FakePlayer
@@ -15,7 +16,7 @@ object PickupService {
     fun isEligible(player: ServerPlayer): Boolean =
         player.isAlive && !player.isSpectator && player !is FakePlayer
 
-    fun isCollectable(stack: ItemStack): Boolean = !stack.isEmpty && !BlacklistHelper.isBlacklisted(stack)
+    fun isCollectable(stack: ItemStack): Boolean = BlacklistHelper.isAllowed(stack)
 
     /**
      * Inserts [drop]'s stack for drops that are not in the world yet (so vanilla `playerTouch` cannot be used).
@@ -43,4 +44,21 @@ object PickupService {
     fun playPickupSound(player: ServerPlayer) {
         player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2f, 1.0f)
     }
+
+    /**
+     * Gives [orb] to the player through vanilla `ExperienceOrb.playerTouch`, so `PlayerXpEvent.PickupXp` and Mending
+     * behave exactly as for a normal pickup. Vanilla allows one orb per 2 ticks; bulk collection resets that delay.
+     * Returns true when the orb was consumed (false if a listener cancelled it).
+     */
+    fun absorb(player: ServerPlayer, orb: ExperienceOrb): Boolean {
+        val delay = player.takeXpDelay
+        player.takeXpDelay = 0
+        orb.playerTouch(player)
+        player.takeXpDelay = delay
+        return orb.isRemoved
+    }
+
+    /** DIRECT experience: the points are never spawned as an orb, a transient one carries them through vanilla. */
+    fun awardExperience(player: ServerPlayer, amount: Int): Boolean =
+        amount > 0 && absorb(player, ExperienceOrb(player.level(), player.x, player.y, player.z, amount))
 }

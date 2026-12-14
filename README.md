@@ -32,18 +32,23 @@ restart is not needed.
 | `general.scan_interval_ticks`    | `5`                  | Ticks between scans per player (1 to 100; 20 ticks = 1 second). Players are staggered. Use `1` for the pre-4.0 behaviour. |
 | `general.max_items_per_scan`     | `64`                 | Maximum item entities handled per scan (1 to 1024); the rest wait for the next scan. |
 | `general.require_line_of_sight`  | `false`              | MAGNET only: ignore items behind walls (one ray cast per item). |
+| `general.player_drop_protection_ticks` | `100` | MAGNET only: items thrown by a player (including a dying player's drops) are not auto-picked up until they are this many ticks old; 0 disables. Walking over them still picks them up. |
+| `general.collect_experience_orbs` | `false` | MAGNET only: also pull nearby experience orbs in, through vanilla pickup (Mending applies). |
+| `general.direct_block_experience` | `false` | DIRECT only: give the experience of blocks the player breaks straight to them (Mending applies). |
+| `general.direct_mob_experience` | `false` | DIRECT only: same for mobs the player kills. |
+| `general.whitelisted_items` | `[]` | If not empty, only these items are auto-picked up. The blacklist always wins. |
 | `general.blacklisted_items`      | `["minecraft:dirt"]` | Item ids (`namespace:path`) that are never auto-picked up. Unknown ids are logged and skipped. |
 
 ### Modes and limits
 
 - MAGNET picks up through vanilla `ItemEntity.playerTouch`, so pickup delay, item targets, `ItemEntityPickupEvent`,
   statistics and advancements behave as usual. Spectators, dead players and fake players are skipped. It cannot tell
-  where an item came from, so it can also take items from nearby automated farms.
+  where an item came from, so it can also take items from nearby automated farms. Thrown items are protected for
+  `player_drop_protection_ticks`; dispenser and dropper output has no owner and cannot be told apart.
 - DIRECT only handles drops that have an identifiable player (the breaker of a block, or the killer of a mob, including
   through projectiles). Dispensers, pistons, fire, farm output and player deaths are left alone. Creative players are
   skipped (their inventory would delete the loot). Whatever does not fit spawns normally. Other mods can change or
-  cancel drops first (DIRECT runs at the lowest priority); the pickup event can veto individual stacks. DIRECT does not
-  collect experience yet.
+  cancel drops first (DIRECT runs at the lowest priority); the pickup event can veto individual stacks. Experience is opt-in.
 - HYBRID combines both, so MAGNET's farm caveat applies to it.
 
 Items that do not fit in the inventory are left in the world; a partially fitting stack is picked up as far as

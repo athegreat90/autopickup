@@ -181,3 +181,14 @@ publishing) are superseded by this work and get rewritten in the documentation p
   farms, HYBRID double-collection in-game.
 - Phase 4 (slice 4): GameTests also cover HYBRID (break + two magnet ticks leaves exactly one item, no entity) and
   `ConfigEvents.refreshCaches` against the real loaded spec. 9/9 pass on `runGameTestServer`.
+- Phases 5-7 core, pulled forward at the user's request (slice 5): thrower protection = `ItemEntity.owner is Player`
+  and `age < general.player_drop_protection_ticks` (default 100; covers death drops, which carry a thrower; dispenser
+  or dropper items have no owner and cannot be told apart, documented). Whitelist/blacklist: empty whitelist allows
+  all, blacklist wins (`BlacklistHelper.isAllowed`). XP: vanilla `ExperienceOrb.playerTouch` is the only path that
+  applies Mending (`repairPlayerItems` is private), so DIRECT XP wraps the amount in a transient, never-spawned
+  orb and calls `absorb` (resets the 2-tick `takeXpDelay` for bulk collection, restores it after). Options default
+  to false, as in the proposed config. Verified in-game: 10 xp on a 500-damage Mending pickaxe repairs exactly 20 and
+  leaves 0 xp; without the option the event xp stays 10; MAGNET orbs are absorbed (12/12 GameTests pass). No separate
+  `mending_support` option: Mending is vanilla behaviour of the orb path, not something to toggle.
+  Still open: per-player preferences + commands (Phases 7-8), config migration, mob XP in-game test, third-party
+  vein-miner mods, take-animation for DIRECT (no entity in the world, deliberately skipped).

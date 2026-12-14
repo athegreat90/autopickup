@@ -10,15 +10,19 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.ExperienceOrb
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.GameType
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.level.block.Blocks
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.event.RegisterGameTestsEvent
+import net.neoforged.neoforge.event.level.BlockDropsEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
 import net.neoforged.neoforge.registries.RegisterEvent
 import java.util.function.Consumer
@@ -39,6 +43,9 @@ object AutoPickupGameTests {
         "magnet_partial_pickup_conserves_items" to Consumer { magnetPartial(it) },
         "hybrid_does_not_collect_twice" to Consumer { hybridNoDoubleCollection(it) },
         "config_refresh_reads_the_loaded_spec" to Consumer { configRefresh(it) },
+        "direct_block_experience_repairs_mending_then_gives_the_rest" to Consumer { directExperienceMending(it) },
+        "direct_block_experience_is_untouched_when_disabled" to Consumer { directExperienceDisabled(it) },
+        "magnet_collects_experience_orbs" to Consumer { magnetOrbs(it) },
     )
 
     private var testsRegistered = false
@@ -218,6 +225,74 @@ object AutoPickupGameTests {
             ModConfig.cachedScanInterval = before[1] as Int
             ModConfig.cachedMaxItemsPerScan = before[2] as Int
             ModConfig.cachedRequireLineOfSight = before[3] as Boolean
+        }
+        helper.succeed()
+    }
+
+    private fun blockDrops(helper: GameTestHelper, player: ServerPlayer, experience: Int): BlockDropsEvent {
+        val event = BlockDropsEvent(
+            helper.level, helper.absolutePos(BlockPos(0, 0, 0)), Blocks.SAND.defaultBlockState(), null, mutableListOf(), player, ItemStack.EMPTY,
+        )
+        event.droppedExperience = experience
+        return event
+    }
+
+    private fun directExperienceMending(helper: GameTestHelper) {
+        val previous = ModConfig.cachedDirectBlockExperience
+        ModConfig.cachedDirectBlockExperience = true
+        try {
+            withMode(PickupMode.DIRECT) {
+                val player = survivalPlayer(helper)
+                val mending = helper.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING)
+                val pick = ItemStack(Items.DIAMOND_PICKAXE)
+                pick.enchant(mending, 1)
+                pick.damageValue = 500
+                player.setItemSlot(EquipmentSlot.MAINHAND, pick)
+                val event = blockDrops(helper, player, 10)
+
+                DirectPickupEvents.onBlockDrops(event)
+
+                check(helper, event.droppedExperience == 0, "the event experience must be consumed, got ${event.droppedExperience}")
+                check(helper, pick.damageValue < 500, "Mending must repair the pickaxe, damage=${pick.damageValue}")
+                // 10 xp * repair ratio 2 = 20 durability needs all 10 xp, so nothing is left for the player.
+                check(helper, pick.damageValue == 480 && player.totalExperience == 0, "damage=${pick.damageValue} xp=${player.totalExperience}")
+            }
+        } finally {
+            ModConfig.cachedDirectBlockExperience = previous
+        }
+        helper.succeed()
+    }
+
+    private fun directExperienceDisabled(helper: GameTestHelper) {
+        withMode(PickupMode.DIRECT) {
+            val player = survivalPlayer(helper)
+            val event = blockDrops(helper, player, 10)
+
+            DirectPickupEvents.onBlockDrops(event)
+
+            check(helper, event.droppedExperience == 10 && player.totalExperience == 0, "experience must stay with the world by default")
+        }
+        helper.succeed()
+    }
+
+    private fun magnetOrbs(helper: GameTestHelper) {
+        val previousInterval = ModConfig.cachedScanInterval
+        val previousOrbs = ModConfig.cachedMagnetExperience
+        ModConfig.cachedScanInterval = 1
+        ModConfig.cachedMagnetExperience = true
+        try {
+            withMode(PickupMode.MAGNET) {
+                val player = survivalPlayer(helper)
+                val orb = ExperienceOrb(helper.level, player.x, player.y, player.z, 7)
+                helper.level.addFreshEntity(orb)
+
+                PickupEvents.onPlayerTick(PlayerTickEvent.Post(player))
+
+                check(helper, orb.isRemoved && player.totalExperience == 7, "removed=${orb.isRemoved} xp=${player.totalExperience}")
+            }
+        } finally {
+            ModConfig.cachedScanInterval = previousInterval
+            ModConfig.cachedMagnetExperience = previousOrbs
         }
         helper.succeed()
     }

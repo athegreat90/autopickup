@@ -23,6 +23,21 @@ object ModConfig {
     val MAX_ITEMS_PER_SCAN: ModConfigSpec.IntValue
 
     @JvmField
+    val PLAYER_DROP_PROTECTION_TICKS: ModConfigSpec.IntValue
+
+    @JvmField
+    val MAGNET_EXPERIENCE_ORBS: ModConfigSpec.BooleanValue
+
+    @JvmField
+    val DIRECT_BLOCK_EXPERIENCE: ModConfigSpec.BooleanValue
+
+    @JvmField
+    val DIRECT_MOB_EXPERIENCE: ModConfigSpec.BooleanValue
+
+    @JvmField
+    val WHITELISTED_ITEMS: ModConfigSpec.ConfigValue<List<String>>
+
+    @JvmField
     val BLACKLISTED_ITEMS: ModConfigSpec.ConfigValue<List<String>>
 
     @Volatile
@@ -44,6 +59,26 @@ object ModConfig {
     @Volatile
     @JvmField
     var cachedRequireLineOfSight: Boolean = false
+
+    @Volatile
+    @JvmField
+    var cachedProtectionTicks: Int = 100
+
+    @Volatile
+    @JvmField
+    var cachedMagnetExperience: Boolean = false
+
+    @Volatile
+    @JvmField
+    var cachedDirectBlockExperience: Boolean = false
+
+    @Volatile
+    @JvmField
+    var cachedDirectMobExperience: Boolean = false
+
+    @Volatile
+    @JvmField
+    var cacheWhitelist: Set<Item> = setOf()
 
     @Volatile
     @JvmField
@@ -76,6 +111,35 @@ object ModConfig {
         REQUIRE_LINE_OF_SIGHT = builder
             .comment("MAGNET only: skip items the player cannot see (behind walls). Costs one ray cast per item.")
             .define("require_line_of_sight", false)
+
+        PLAYER_DROP_PROTECTION_TICKS = builder
+            .comment(
+                "MAGNET only: items thrown by a player (including a dying player's drops) are not auto-picked up",
+                "until they are this many ticks old. 0 disables. Vanilla pickup by walking over them is unaffected."
+            )
+            .defineInRange("player_drop_protection_ticks", 100, 0, 12000)
+
+        MAGNET_EXPERIENCE_ORBS = builder
+            .comment("MAGNET only: also pull nearby experience orbs in (vanilla pickup, so Mending applies).")
+            .define("collect_experience_orbs", false)
+
+        DIRECT_BLOCK_EXPERIENCE = builder
+            .comment("DIRECT only: give the experience of blocks the player breaks straight to the player (Mending applies).")
+            .define("direct_block_experience", false)
+
+        DIRECT_MOB_EXPERIENCE = builder
+            .comment("DIRECT only: give the experience of mobs the player kills straight to the player (Mending applies).")
+            .define("direct_mob_experience", false)
+
+        WHITELISTED_ITEMS = builder
+            .comment(
+                "If not empty, only these items are auto-picked up. The blacklist always wins over the whitelist."
+            )
+            .defineListAllowEmpty(
+                "whitelisted_items",
+                listOf<String>(),
+                { it is String && it.contains(":") }
+            )
 
         BLACKLISTED_ITEMS = builder
             .comment("Items that should never be auto-picked up.")

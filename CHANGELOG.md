@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   player deaths are left alone. HYBRID runs both. MAGNET keeps the previous behaviour.
 
 ### Added (continued)
+- `general.player_drop_protection_ticks`, `collect_experience_orbs`, `direct_block_experience`,
+  `direct_mob_experience` and `whitelisted_items` (the blacklist wins over the whitelist). Experience goes through
+  vanilla `ExperienceOrb.playerTouch`, so `PlayerXpEvent.PickupXp` and Mending behave as usual.
 - GameTests that run on a real server with real inventories (`gradlew runGameTestServer`): item conservation on
   partial insertion (DIRECT and MAGNET), full inventory, creative skip, block break by a player vs without a breaker,
   HYBRID without double collection, and config cache refresh from the loaded spec.

@@ -34,6 +34,8 @@ class PickupEventsTest {
         ModConfig.cachedScanInterval = 5
         ModConfig.cachedMaxItemsPerScan = 64
         ModConfig.cachedRequireLineOfSight = false
+        ModConfig.cachedProtectionTicks = 100
+        ModConfig.cacheWhitelist = setOf()
     }
 
     @Test
@@ -137,6 +139,38 @@ class PickupEventsTest {
 
         verify(visible).playerTouch(player)
         verify(hidden, never()).playerTouch(player)
+    }
+
+    @Test
+    fun `player thrown items are protected only while young`() {
+        val thrower = mock(net.minecraft.world.entity.player.Player::class.java)
+        val young = itemEntityWith(stackOf(mock(Item::class.java)))
+        whenever(young.owner).thenReturn(thrower)
+        whenever(young.age).thenReturn(10)
+        val old = itemEntityWith(stackOf(mock(Item::class.java)))
+        whenever(old.owner).thenReturn(thrower)
+        whenever(old.age).thenReturn(500)
+        val naturalDrop = itemEntityWith(stackOf(mock(Item::class.java))) // no owner: mob or block drop
+
+        val player = playerWithItems(listOf(young, old, naturalDrop), mock(Inventory::class.java))
+        val event = mock(PlayerTickEvent.Post::class.java)
+        whenever(event.entity).thenReturn(player)
+
+        PickupEvents.onPlayerTick(event)
+
+        verify(young, never()).playerTouch(player)
+        verify(old).playerTouch(player)
+        verify(naturalDrop).playerTouch(player)
+    }
+
+    @Test
+    fun `protection can be disabled with zero ticks`() {
+        ModConfig.cachedProtectionTicks = 0
+        val young = itemEntityWith(stackOf(mock(Item::class.java)))
+        whenever(young.owner).thenReturn(mock(net.minecraft.world.entity.player.Player::class.java))
+        whenever(young.age).thenReturn(1)
+
+        assertFalse(PickupEvents.isProtected(young))
     }
 
     @Test

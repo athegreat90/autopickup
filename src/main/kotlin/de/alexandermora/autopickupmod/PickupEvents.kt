@@ -1,7 +1,10 @@
 package de.alexandermora.autopickupmod
 
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.ExperienceOrb
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.phys.AABB
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.neoforge.event.tick.PlayerTickEvent
 
@@ -25,6 +28,7 @@ object PickupEvents {
 
         val size = nearbyItems.size
         if (size == 0) {
+            collectExperience(player, box)
             return
         }
 
@@ -38,6 +42,10 @@ object PickupEvents {
                 continue
             }
 
+            if (isProtected(itemEntity)) {
+                continue
+            }
+
             if (ModConfig.cachedRequireLineOfSight && !player.hasLineOfSight(itemEntity)) {
                 continue
             }
@@ -46,7 +54,20 @@ object PickupEvents {
             // handles partial stacks, awards stats/advancements and discards the entity only when empty.
             itemEntity.playerTouch(player)
         }
+        collectExperience(player, box)
     }
+
+    private fun collectExperience(player: ServerPlayer, box: AABB) {
+        if (!ModConfig.cachedMagnetExperience) return
+        val orbs = player.level().getEntitiesOfClass(ExperienceOrb::class.java, box) { it.isAlive }
+        for (n in 0 until minOf(orbs.size, ModConfig.cachedMaxItemsPerScan)) {
+            PickupService.absorb(player, orbs[n])
+        }
+    }
+
+    /** Items thrown by a player are left alone for a while so they can be passed around or recovered on purpose. */
+    internal fun isProtected(item: ItemEntity): Boolean =
+        ModConfig.cachedProtectionTicks > 0 && item.age < ModConfig.cachedProtectionTicks && item.owner is Player
 
     /** Players are staggered by entity id so they do not all scan on the same tick. */
     internal fun shouldScan(tickCount: Int, entityId: Int, interval: Int): Boolean =

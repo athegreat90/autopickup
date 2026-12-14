@@ -180,6 +180,26 @@ class DirectPickupEventsTest {
         }
     }
 
+    @Test
+    fun `experience is left untouched outside DIRECT mode and when the option is off`() {
+        val event = mock(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent::class.java)
+        whenever(event.entity).thenReturn(mock(LivingEntity::class.java))
+        val killer = playerAccepting(1)
+        whenever(event.attackingPlayer).thenReturn(killer)
+        whenever(event.droppedExperience).thenReturn(5)
+
+        ModConfig.cachedMode = PickupMode.MAGNET
+        ModConfig.cachedDirectMobExperience = true
+        DirectPickupEvents.onLivingExperience(event)
+
+        ModConfig.cachedMode = PickupMode.DIRECT
+        ModConfig.cachedDirectMobExperience = false
+        DirectPickupEvents.onLivingExperience(event)
+
+        verify(event, never()).droppedExperience = any(Int::class.java)
+        ModConfig.cachedDirectMobExperience = false
+    }
+
     // --- helpers ---
 
     private fun livingDrops(entity: LivingEntity, source: DamageSource, drops: MutableCollection<ItemEntity>): LivingDropsEvent {
