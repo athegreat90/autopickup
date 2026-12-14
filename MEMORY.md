@@ -232,3 +232,6 @@ the per-slice approach to inserting items); the sections above were brought up t
   (dimension confirmed with `/data get entity Dev Dimension`; 1 sand, no entity), then back in the overworld. Lesson: hand-breaking
   sand needs a 1500 ms hold and a `/clear <item> 0` check after each click. The broker allows three exact extra commands:
   `/kill Dev` and two `/execute in <dimension> run tp` forms. The player was at 1.5 hearts in the Nether; irrelevant to pickup.
+- Decision (owner): exclude `.github/workflows` from Sonar. `sonar.sources` is now `src/main/kotlin` only. Reason: the 98
+  open smells were all yaml style rules (80 columns on SHA-pinned `uses:` lines, `on:` flagged as truthy) that cannot or
+  should not be fixed; actionlint remains the workflow linter. Tradeoff: Sonar no longer sees workflow content.

@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Unit tests for the `/autopickup` command (status, on, off, toggle, locked by the server, master switch off): the
   class had no unit coverage (0% -> 21 of 22 lines, 10 of 12 branches).
 
+### Changed
+- SonarQube no longer analyzes `.github/workflows` (98 yaml style smells such as the 80-column limit and `on:`); the
+  workflows stay covered by `actionlint`.
+
 ### Fixed
 - The server config is now registered with an explicit config type chosen by name instead of the first entry of the
   `ModConfig.Type` enum, which is not a contract. No behaviour change on 26.3.
