@@ -225,3 +225,10 @@ the per-slice approach to inserting items); the sections above were brought up t
   Fortune rounds gave exactly 4 diamonds (about 1/64 if uniform 1-4). It could be chance; more rounds would settle it. The
   mod does not touch drop counts (it only moves the list), so this is vanilla loot behaviour, not a pickup defect.
   The broker now allows /give only for sand, cobblestone and three exact enchanted QA tools.
+- AP-LIFECYCLE-DIRECT: PASS after a rerun, validated against the screenshots. Run 1 was BLOCKED for T2/T3 (700 ms hand clicks
+  never broke the sand; my own 1500 ms break worked, so the cause was the test input, not the mod) and passed T1: after
+  `/kill Dev` and respawn the inventory is empty and the 64 cobblestone is a ground stack (only the nearest stack was
+  inspected, the total and exact death spot were not). Run 2: pickup works after respawn (1 sand, no entity) and in the Nether
+  (dimension confirmed with `/data get entity Dev Dimension`; 1 sand, no entity), then back in the overworld. Lesson: hand-breaking
+  sand needs a 1500 ms hold and a `/clear <item> 0` check after each click. The broker allows three exact extra commands:
+  `/kill Dev` and two `/execute in <dimension> run tp` forms. The player was at 1.5 hearts in the Nether; irrelevant to pickup.

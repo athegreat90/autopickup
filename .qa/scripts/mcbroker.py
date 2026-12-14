@@ -15,6 +15,11 @@ import mcctl  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 QUEUE = ROOT / ".qa" / "queue"
 SHOTS = (ROOT / ".qa" / "evidence" / "screenshots").resolve()
+EXACT = {  # whole-command allow-list for commands whose root is otherwise forbidden
+    "/kill Dev",
+    "/execute in minecraft:the_nether run tp @s 0 120 0",
+    "/execute in minecraft:overworld run tp @s 38.5 100 -7.95",
+}
 CHAT_ROOTS = {"gamemode", "autopickup", "clear", "setblock", "summon", "tp", "data", "xp", "kill", "give"}
 GIVE = re.compile(
     r"^/give Dev (minecraft:(sand|cobblestone) \d{1,4}"
@@ -28,6 +33,8 @@ def validate(cmd, args):
     if cmd == "chat":
         text = args[0]
         root = text.lstrip("/").split(" ")[0]
+        if text in EXACT:
+            return
         if not text.startswith("/") or root not in CHAT_ROOTS or len(text) > 200:
             raise ValueError(f"chat not allowed: {text!r}")
         if root == "give" and not GIVE.match(text):
