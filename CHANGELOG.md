@@ -18,7 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added (continued)
 - GameTests that run on a real server with real inventories (`gradlew runGameTestServer`): item conservation on
-  partial insertion (DIRECT and MAGNET), full inventory, creative skip, block break by a player vs without a breaker.
+  partial insertion (DIRECT and MAGNET), full inventory, creative skip, block break by a player vs without a breaker,
+  HYBRID without double collection, and config cache refresh from the loaded spec.
 - `general.require_line_of_sight` for MAGNET.
 - DIRECT fires `ItemEntityPickupEvent.Pre/Post`, awards the picked-up statistic and plays the pickup sound.
 

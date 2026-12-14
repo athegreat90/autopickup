@@ -37,6 +37,8 @@ object AutoPickupGameTests {
         "direct_block_break_by_player_goes_to_inventory" to Consumer { directBlockBreakByPlayer(it) },
         "direct_block_break_without_player_spawns_item" to Consumer { directBlockBreakWithoutPlayer(it) },
         "magnet_partial_pickup_conserves_items" to Consumer { magnetPartial(it) },
+        "hybrid_does_not_collect_twice" to Consumer { hybridNoDoubleCollection(it) },
+        "config_refresh_reads_the_loaded_spec" to Consumer { configRefresh(it) },
     )
 
     private var testsRegistered = false
@@ -170,6 +172,52 @@ object AutoPickupGameTests {
             }
         } finally {
             ModConfig.cachedScanInterval = previousInterval
+        }
+        helper.succeed()
+    }
+
+    private fun hybridNoDoubleCollection(helper: GameTestHelper) {
+        val previousInterval = ModConfig.cachedScanInterval
+        ModConfig.cachedScanInterval = 1
+        try {
+            withMode(PickupMode.HYBRID) {
+                val player = survivalPlayer(helper)
+                val pos = BlockPos(0, 0, 0)
+                helper.setBlock(pos, Blocks.SAND)
+
+                player.gameMode.destroyBlock(helper.absolutePos(pos))
+                PickupEvents.onPlayerTick(PlayerTickEvent.Post(player))
+                PickupEvents.onPlayerTick(PlayerTickEvent.Post(player))
+
+                val around = AABB(helper.absolutePos(pos)).inflate(3.0)
+                check(helper, count(player, Items.SAND) == 1, "exactly one sand expected, got ${count(player, Items.SAND)}")
+                check(helper, helper.level.getEntitiesOfClass(ItemEntity::class.java, around).isEmpty(), "no leftover item entity")
+            }
+        } finally {
+            ModConfig.cachedScanInterval = previousInterval
+        }
+        helper.succeed()
+    }
+
+    private fun configRefresh(helper: GameTestHelper) {
+        val before = listOf(ModConfig.cachedMode, ModConfig.cachedScanInterval, ModConfig.cachedMaxItemsPerScan, ModConfig.cachedRequireLineOfSight)
+        ModConfig.cachedMode = PickupMode.HYBRID
+        ModConfig.cachedScanInterval = 99
+        ModConfig.cachedMaxItemsPerScan = 1
+        ModConfig.cachedRequireLineOfSight = true
+        try {
+            ConfigEvents.refreshCaches(ModConfig.SPEC, "test")
+
+            check(helper, ModConfig.cachedMode == ModConfig.MODE.get(), "mode not refreshed")
+            check(helper, ModConfig.cachedScanInterval == ModConfig.SCAN_INTERVAL_TICKS.get(), "interval not refreshed")
+            check(helper, ModConfig.cachedMaxItemsPerScan == ModConfig.MAX_ITEMS_PER_SCAN.get(), "budget not refreshed")
+            check(helper, ModConfig.cachedRequireLineOfSight == ModConfig.REQUIRE_LINE_OF_SIGHT.get(), "line of sight not refreshed")
+            check(helper, ModConfig.cachedPickupRange == ModConfig.PICKUP_RANGE.get(), "range not refreshed")
+        } finally {
+            ModConfig.cachedMode = before[0] as PickupMode
+            ModConfig.cachedScanInterval = before[1] as Int
+            ModConfig.cachedMaxItemsPerScan = before[2] as Int
+            ModConfig.cachedRequireLineOfSight = before[3] as Boolean
         }
         helper.succeed()
     }

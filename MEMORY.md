@@ -179,3 +179,5 @@ publishing) are superseded by this work and get rewritten in the documentation p
   leaves the drop, creative skipped, a player-broken block goes to the inventory through the real event bus, a block
   broken without a breaker still spawns its item. Still unverified: vein-miner/hammer mods (third-party), real
   farms, HYBRID double-collection in-game.
+- Phase 4 (slice 4): GameTests also cover HYBRID (break + two magnet ticks leaves exactly one item, no entity) and
+  `ConfigEvents.refreshCaches` against the real loaded spec. 9/9 pass on `runGameTestServer`.
