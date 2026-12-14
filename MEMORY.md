@@ -129,3 +129,8 @@ publishing) are superseded by this work and get rewritten in the documentation p
   is the only distribution channel; no CurseForge/Maven. `repo.nyon.dev` stays: it resolves KotlinLangForge for
   compilation, unrelated to publishing. Remote cleanup left to the owner: secret `MODRINTH_TOKEN`, Modrinth project
   `kwPeYwav`. Installation docs now point to GitHub Releases and list KotlinLangForge as required.
+- Phase 2 (slice 1): hypothesis F1 confirmed in the decompiled 26.3 `Inventory.add`: it returns `itemStack.count < lastSize`
+  (true on partial insert) and mutates the stack to the remainder. `PickupEvents` now trusts only `toInsert.isEmpty`.
+  RED test `partial insert reported as true keeps the remainder in the world` failed first, then passed. The older
+  mock test "partial pickup" stubs `add` as `false`, which does not match real behaviour; kept, but the new test is
+  the authoritative one. Still open in Phase 2: eligibility policy, pickup events, real-inventory GameTest.

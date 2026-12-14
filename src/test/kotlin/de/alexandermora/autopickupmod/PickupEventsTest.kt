@@ -131,6 +131,34 @@ class PickupEventsTest {
     }
 
     @Test
+    fun `onEntityTick partial insert reported as true keeps the remainder in the world`() {
+        // Vanilla Inventory.add returns true whenever *any* item moved, even when a remainder is left.
+        val copy = mock(ItemStack::class.java)
+        whenever(copy.count).thenReturn(10, 5)
+        whenever(copy.isEmpty).thenReturn(false)
+
+        val stack = mock(ItemStack::class.java)
+        whenever(stack.isEmpty).thenReturn(false)
+        whenever(stack.item).thenReturn(mock(Item::class.java))
+        whenever(stack.copy()).thenReturn(copy)
+
+        val itemEntity = itemEntityWith(stack)
+
+        val inventory = mock(Inventory::class.java)
+        whenever(inventory.add(copy)).thenReturn(true)
+
+        val player = playerWithItems(listOf(itemEntity), inventory)
+
+        val event = mock(EntityTickEvent.Post::class.java)
+        whenever(event.entity).thenReturn(player)
+
+        PickupEvents.onEntityTick(event)
+
+        verify(itemEntity).setItem(copy)
+        verify(itemEntity, never()).discard()
+    }
+
+    @Test
     fun `onEntityTick full inventory leaves item in world`() {
         val copy = mock(ItemStack::class.java)
         whenever(copy.count).thenReturn(10) // unchanged — no items were added

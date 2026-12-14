@@ -35,9 +35,10 @@ object PickupEvents {
             val toInsert = stack.copy()
             val before = toInsert.count
 
-            val inserted = player.inventory.add(toInsert)
+            // Inventory.add returns true on partial insertion too; only the remaining count is trustworthy.
+            player.inventory.add(toInsert)
 
-            if (inserted || toInsert.isEmpty) {
+            if (toInsert.isEmpty) {
                 itemEntity.discard()
             } else if (toInsert.count < before) {
                 itemEntity.setItem(toInsert)
