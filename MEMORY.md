@@ -250,3 +250,12 @@ the per-slice approach to inserting items); the sections above were brought up t
   doublings is the fast way, one summon per chat message took ~3 s each). Result: all configs within the ~0.4 ms drift of the
   baseline except MAGNET every tick (+0.3 to +0.8 ms, a hint only). No speed-up is claimed; the README already says so. A
   focused spark/JFR run with hundreds of items would be the real test.
+- Version range check (owner approved killing the dev server; one scratch server per version outside the repo, port 25570,
+  offline mode): the built 4.0.0 jar + KLF 2.14.1 boots and reaches "Done" on NeoForge 26.1.2.109 (the declared floor, MC 26.1.2)
+  and 26.2.0.95 (MC 26.2), creates its config, logs "Pickup range loaded", and stops cleanly. Static linkage (`linkcheck.py`:
+  javap over the jar, every net/minecraft, net/neoforged, com/mojang reference looked up, with supertypes, in the target's
+  libraries): 121 references, 0 missing on 26.1.2.109, 26.2.0.95 and the 26.3.0.83 control. The checker first reported 17
+  false positives on the control (generic return types and constructors broke my javap parsing); it was only trusted after the
+  control reached 0. NOT verified: any player-driven behaviour on 26.1.2 / 26.2 (no client for those versions was installed),
+  other builds in the range (26.1.2.71-.130, 26.2.0.82-.95), and behavioural differences with identical signatures. The declared
+  range is kept; the README says exactly this. Netty kqueue/epoll "Could not initialize class" log lines are vanilla noise.

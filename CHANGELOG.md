@@ -16,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - `docs/PERFORMANCE.md`: first MSPT measurement of the pickup modes (16 items, noisy, no speed-up claimed) and the script
   that produced it (`.qa/scripts/bench.py`).
 
+- Compatibility check scripts (`.qa/scripts/runserver.py`, `.qa/scripts/linkcheck.py`): boot a NeoForge dedicated server with the
+  built jar and verify statically that every referenced Minecraft/NeoForge member exists in that version.
+
 ### Changed
 - SonarQube no longer analyzes `.github/workflows` (98 yaml style smells such as the 80-column limit and `on:`); the
   workflows stay covered by `actionlint`.
