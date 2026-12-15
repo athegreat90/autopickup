@@ -328,6 +328,16 @@ the per-slice approach to inserting items); the sections above were brought up t
   `build.gradle` or `gradle.properties`, so docs and workflow-only merges do not start a release (I had said otherwise once, wrongly).
   Gotchas: `workflow_run` workflows run main's copy of the file, so a PR cannot test its own change to them; Git Bash rewrites a lone `/`
   inside quoted strings unless `MSYS_NO_PATHCONV=1` is set; `gh run list --branch` does not list `workflow_run` runs under the PR branch.
+- Automatic releases from main (modelled on minecraft-modsync, simplified). modsync: `reconcile-main-releases` runs after its `validate` CI on main
+  (`workflow_run`), hourly (cron) and on dispatch, requires a green validation of the tip, and dispatches `release.yaml` for every main commit without a
+  release (dev tags `vX.Y.Z-dev.<time>.<sha>`, 204-line script with cooldowns). Too heavy here: autopickup releases stable versions from its own
+  build. What I took: the hourly retry and a "only if the tip needs it" guard. `release.yml` now has `schedule: 17 * * * *` and a `decide` step in the
+  `version` job: push and schedule runs proceed only if `git diff <last release tag> HEAD -- src build.gradle gradle.properties` is not empty (a release
+  tag is created with `--target <sha>`, so the tag is the released commit); dispatch always proceeds; the `build` job has
+  `if: needs.version.outputs.proceed == 'true'` and sonar/release skip with it. This also stops a second queued run (same concurrency group) from
+  publishing the same code again under a bumped patch. Tested the extracted shell with the real state and a simulated released tip (5 cases, temporary
+  tag removed). Trade-off: while Sonar or the build keeps failing, an hourly run repeats (a few minutes of CI each, nothing published). No
+  cooldown was built. Not verified in Actions: the first scheduled run (schedules only start once the file is on main).
 - Sonar quality gate failed on `new_coverage` = 73.0% (threshold 80%); the other conditions (duplication, violations) were OK. History of the
   failure chain: artifact path (PR 16) -> Tailscale 403 (owner fixed the trust credential) -> SonarQube 26.12 `DB_MIGRATION_NEEDED` 404 (owner
   ran the migration) -> coverage gate. The API token can read `qualitygates/project_status` but not `measures/component_tree`

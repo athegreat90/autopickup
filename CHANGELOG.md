@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- `release.yml` also runs hourly and releases only when `main` differs from the last published release in `src/**`, `build.gradle` or
+  `gradle.properties` (a failed or interrupted release retries by itself; an idle hour releases nothing). Manual dispatch always releases.
 - Unit tests for the admin command (real Brigadier parse with a mocked server, permission gating, unknown player) and for the config-type
   choice, raising coverage of the new code for the SonarQube quality gate (`new_coverage` was 73%, threshold 80%).
 - README: how to diagnose a `403` from the tailnet login in the Sonar workflows (the Tailscale trust-credential settings it needs).
