@@ -348,3 +348,24 @@ the per-slice approach to inserting items); the sections above were brought up t
   name via `getPlayerByName`) and `PermissionSet.NO_PERMISSIONS/ALL_PERMISSIONS`. Local result: AutoPickupCommand 94%, ServerAutoPickupMod 87%,
   total 88.8% -> 92.0%. Not provable locally: Sonar's own new-code number, which only the next CI analysis gives. `ConfigEvents.onConfigReloading`
   stays uncovered on purpose (`ModConfig` is final and cannot be mocked here).
+
+## Minecraft 26.4 support (branch `feat/minecraft-26.4-support`)
+
+- NeoForge has only `-beta` builds for 26.4 (33, latest 26.4.0.33-beta; installer SHA-1 checked against Maven). Owner decision: widen the
+  range if everything passes, worded "tested on 26.4.0.33-beta". Owner requirement: run the Sonar scan against
+  `https://sonarqube.alexandermora.de` before the commit.
+- Baseline first: the released 4.0.0 jar (SHA-512 verified) booted on 26.3.0.83 with KLF 2.14.1 and passed the 5-check smoke test, so the Kotlin
+  2.5.0 compile vs Kotlin 2.4.20 runtime mix is fine. Server log had no mod or Kotlin errors.
+- Findings on 26.4 that only booting or a link check could show (the 26.3 unit tests could not):
+  1. The declared range refused 26.4 (expected).
+  2. KotlinLangForge 2.14.1 refuses 26.4 at startup; 2.20.2-k2.5.0-3.1 lists 26.4 and works. The build pin moved to it.
+  3. `Commands.LEVEL_GAMEMASTERS` is gone (use `Permissions.COMMANDS_GAMEMASTER`, present 26.1.2-26.4) and `EntityArgument.player()` changed its
+     return type (reflective call).
+  4. 26.4 only accepts Minecraft's `SerializableArgument` types and `CustomSuggestion` providers in command nodes: a raw Brigadier
+     `StringArgumentType` (my first workaround) crashed the server at command-tree build, `Invalid argument type: string()`. Dropped.
+- Evidence on 26.4.0.33-beta, candidate jar SHA-512 `0722204a6531e984f73e1118...`: link check 135 references, 0 missing on 26.1.2, 26.2, 26.3 and 26.4;
+  clean boot (`Done`), real-client smoke 5/5 (screenshots reviewed), admin command from the console (status and unknown player). The QA report's
+  `artifactSha512` names the `build/libs` jar that Gradle rebuilt for the client run, not the jar the server loaded; the server hash above is right.
+- Not verified: other 26.4 builds, 26.4.1, the admin command typed by a de-opped client on 26.4, the other scenarios beyond the smoke test.
+- Pre-commit Sonar scan (owner requirement), local `npx @sonar/scan` with the CI properties against sonarqube.alexandermora.de: gate OK, `new_coverage` 93.5%
+  (threshold 80), duplication 0.0%, 0 new violations. It analyses the feature branch as the single `main` analysis until CI replaces it. GameTests on 26.4.0.33-beta: all 13 passed.

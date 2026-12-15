@@ -229,8 +229,8 @@ jobs:
           cat > notes.md <<EOF
           ## Requirements
 
-          - Minecraft 26.1.2 to 26.3 and NeoForge 26.1.2.109 or newer, Java 25.
-          - [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) must be installed next to this mod.
+          - Minecraft 26.1.2 to 26.4 and NeoForge 26.1.2.109 or newer, Java 25. Minecraft 26.4 was tested on NeoForge 26.4.0.33-beta only.
+          - [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) must be installed next to this mod (2.20.2 or newer on 26.4).
           - Server side only: players do not need the mod.
 
           ## Verify the download
