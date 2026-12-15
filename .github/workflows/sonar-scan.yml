@@ -71,10 +71,12 @@ jobs:
           INPUTS: ${{ runner.temp }}/sonar-inputs
         run: |
           set -euo pipefail
-          test "$(jq -r .sha "$INPUTS/build/sonar-metadata.json")" = "$EXPECTED_SHA"
-          test "$(jq -r '.pr // ""' "$INPUTS/build/sonar-metadata.json")" = "$EXPECTED_PR"
+          # upload-artifact roots a multi-path artifact at the paths' least common ancestor, which is build/,
+          # so the artifact holds reports/, classes/ and sonar-metadata.json with no build/ prefix.
+          test "$(jq -r .sha "$INPUTS/sonar-metadata.json")" = "$EXPECTED_SHA"
+          test "$(jq -r '.pr // ""' "$INPUTS/sonar-metadata.json")" = "$EXPECTED_PR"
           mkdir -p src-under-analysis/build
-          cp -r "$INPUTS/build/." src-under-analysis/build/
+          cp -r "$INPUTS/." src-under-analysis/build/
 
       - name: Join the tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
