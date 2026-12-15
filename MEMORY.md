@@ -318,3 +318,13 @@ the per-slice approach to inserting items); the sections above were brought up t
   `src-under-analysis/build/`. The same consumer serves the PR gate, whose `workflow_run` could not run before the merge because the file
   was not on main. Simulated locally with a fake artifact; real proof only comes from the next CI run. Later steps (tailnet, scanner, gate wait)
   have never run in CI either, so more failures there are possible. A `release.yml` run that gets past Sonar will PUBLISH 4.0.0.
+- Sonar gate, state after PR 16 (`1a25eed`) and a throwaway PR 17 (comment-only change in `src/`, closed, branch deleted): the artifact
+  step now passes (`Verify artifact provenance and place inputs`), the run fails next at `Join the tailnet`: `failed to exchange JWT for access
+  token: token exchange failed with status 403` on 5 attempts. The repo side is right (job in `sonar-trusted`, `id-token: write`,
+  `tags: tag:ci-sonar`); the Tailscale trust credential rejects the GitHub OIDC token. Owner action in the Tailscale admin console, not
+  verified by me (no access, remote): issuer `https://token.actions.githubusercontent.com`, audience = `TS_SONAR_AUDIENCE`, subject
+  `repo:athegreat90/autopickup:environment:sonar-trusted`, tag `tag:ci-sonar` allowed, secrets in the environment. Documented in the README.
+  Still unproven in CI: scanner run, quality-gate wait, and the release job behind it. `release.yml` only runs on pushes touching `src/**`,
+  `build.gradle` or `gradle.properties`, so docs and workflow-only merges do not start a release (I had said otherwise once, wrongly).
+  Gotchas: `workflow_run` workflows run main's copy of the file, so a PR cannot test its own change to them; Git Bash rewrites a lone `/`
+  inside quoted strings unless `MSYS_NO_PATHCONV=1` is set; `gh run list --branch` does not list `workflow_run` runs under the PR branch.
