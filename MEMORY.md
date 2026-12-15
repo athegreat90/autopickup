@@ -311,3 +311,10 @@ the per-slice approach to inserting items); the sections above were brought up t
   the client got "Incorrect argument for command" at `admin` with state unchanged (screenshot `.qa/evidence/screenshots/AP-ADMIN/denied2.png`).
   Gotcha: `execute as <player> run ...` from the console keeps the console's permissions, so it cannot test denial. Not verified:
   the admin subtree running on a 26.1.2/26.2 server (only the link check).
+- CI after merging PR 11 (`d1f4de7`): `release.yml` runs on every push to main (paths filter) and publishes by itself, so a merge can release.
+  Its Sonar job failed with `jq: Could not open .../sonar-inputs/build/sonar-metadata.json`, which skipped `release`: nothing was published.
+  Cause (from the upload log "least common ancestor is .../build"): the artifact is rooted at `build/`, so there is no `build/` prefix.
+  Fix on `fix/sonar-artifact-layout`: `sonar-scan.yml` reads `$INPUTS/sonar-metadata.json` and copies `$INPUTS/.` into
+  `src-under-analysis/build/`. The same consumer serves the PR gate, whose `workflow_run` could not run before the merge because the file
+  was not on main. Simulated locally with a fake artifact; real proof only comes from the next CI run. Later steps (tailnet, scanner, gate wait)
+  have never run in CI either, so more failures there are possible. A `release.yml` run that gets past Sonar will PUBLISH 4.0.0.

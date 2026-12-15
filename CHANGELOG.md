@@ -36,7 +36,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   workflows stay covered by `actionlint`.
 
 ### Fixed
-- The GameTest for disabled block experience no longer depends on the developer's `run/config`: it pins
+
+- The Sonar gate in CI failed on its first real run: the consumer looked for `build/sonar-metadata.json` in the downloaded artifact, but
+  `upload-artifact` roots a multi-path artifact at the paths' common ancestor (`build/`), so the file sits at the artifact root.- The GameTest for disabled block experience no longer depends on the developer's `run/config`: it pins
   `direct_block_experience = false` itself (it failed when the dev config had the option on).
 - The server config is now registered with an explicit config type chosen by name instead of the first entry of the
   `ModConfig.Type` enum, which is not a contract. No behaviour change on 26.3.
