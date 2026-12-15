@@ -188,6 +188,17 @@ so pull request code never sees Sonar credentials. SonarQube is only reachable i
 need the `SONAR_TOKEN`, `TS_SONAR_OAUTH_CLIENT_ID` and `TS_SONAR_AUDIENCE` secrets and the `SONAR_HOST_URL` variable in
 the `sonar-trusted` environment. The in-game tests (`gradlew runGameTestServer`) are not part of CI yet.
 
+The tailnet login uses a Tailscale trust credential (workload identity federation, no stored auth key). If the
+`Join the tailnet` step fails with `token exchange failed with status 403`, the credential does not accept the GitHub
+token. In the Tailscale admin console (Settings, Trust credentials) check that:
+
+- the issuer is `https://token.actions.githubusercontent.com`;
+- the audience equals the `TS_SONAR_AUDIENCE` secret exactly;
+- the subject matches the job's token, `repo:athegreat90/autopickup:environment:sonar-trusted` (the job runs in the
+  `sonar-trusted` environment, so a branch- or pull-request-based subject is rejected);
+- the credential may use `tag:ci-sonar`, and that tag exists in the tailnet policy;
+- `TS_SONAR_OAUTH_CLIENT_ID` and `TS_SONAR_AUDIENCE` are set in the `sonar-trusted` environment, not only at repository level.
+
 ## Mapping names
 
 The project uses the official Mojang mapping names for methods and fields in the Minecraft codebase. These names
