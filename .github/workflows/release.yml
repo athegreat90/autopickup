@@ -13,6 +13,10 @@ on:
       - 'src/**'
       - 'build.gradle'
       - 'gradle.properties'
+  # Retries a release that a push could not finish (Sonar down, a flaky build): the `version` job only lets a run
+  # through when main differs from the last release in those paths, so an idle hour releases nothing.
+  schedule:
+    - cron: '17 * * * *'
 
 # Least privilege: every job declares what it needs.
 permissions: {}
@@ -34,12 +38,35 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.value }}
       sha: ${{ steps.version.outputs.sha }}
+      proceed: ${{ steps.decide.outputs.proceed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      # A manual dispatch always releases. Push and schedule runs release only when main differs from the last
+      # published release (its tag is the commit it was built from) in the paths that trigger this workflow, so a
+      # second run queued behind a finished one cannot publish the same code again.
+      - name: Decide whether main needs a release
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          proceed=true
+          if [ "$EVENT" != workflow_dispatch ]; then
+            last="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')"
+            if [ -n "$last" ] && git rev-parse -q --verify "refs/tags/$last" > /dev/null \
+              && git diff --quiet "$last" HEAD -- src build.gradle gradle.properties; then
+              proceed=false
+            fi
+            echo "last release: ${last:-none}"
+          fi
+          echo "release needed: $proceed ($EVENT)"
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
 
       # mod_version in gradle.properties is the base version. An unreleased base (e.g. a manual
       # minor/major bump) is released as is; otherwise the patch number after the highest
@@ -76,6 +103,7 @@ jobs:
   # Builds once. Everything below publishes exactly these bytes: the jar is never rebuilt after its checksum.
   build:
     needs: version
+    if: needs.version.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

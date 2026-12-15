@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Added
+- `release.yml` also runs hourly and releases only when `main` differs from the last published release in `src/**`, `build.gradle` or
+  `gradle.properties` (a failed or interrupted release retries by itself; an idle hour releases nothing). Manual dispatch always releases.
 - README: how to diagnose a `403` from the tailnet login in the Sonar workflows (the Tailscale trust-credential settings it needs).
 - Autonomous runtime testing policy (`docs/qa/AUTONOMOUS_RUNTIME_TESTING.md`), a Windows control script for the
   Minecraft client (`.qa/scripts/mcctl.py`) and a QA report schema. Development tooling only; nothing changes in the mod.

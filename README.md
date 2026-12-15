@@ -182,6 +182,11 @@ gh attestation verify autopickupmod-X.Y.Z.jar --repo athegreat90/autopickup
 
 ### Continuous integration
 
+Releases start by themselves: `release.yml` runs on every push to `main` that touches `src/**`, `build.gradle` or `gradle.properties`, and
+once an hour as a retry. A push or hourly run publishes only if `main` differs from the last published release in those paths (the release tag
+is the commit it was built from); a manual dispatch always releases. A release needs the build, the Sonar quality gate and the verification of
+the uploaded assets to pass, so a failing gate is retried every hour until it is fixed.
+
 Pull requests run `build.yml` (build, unit tests, JaCoCo). Documentation-only changes skip the build but still report
 the check. After a successful build, `sonar-pull-request.yml` analyses the pull request in a separate trusted workflow
 so pull request code never sees Sonar credentials. SonarQube is only reachable inside the tailnet, so those workflows
