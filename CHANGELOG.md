@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- Declared range widened to Minecraft 26.1.2–26.4 (`minecraft_version_range=[26.1.2,26.4]`). Tested on NeoForge 26.4.0.33-beta only (a beta
+  build; no stable NeoForge 26.4 existed yet). Minecraft 26.4 needs KotlinLangForge 2.20.2 or newer; the build now uses 2.20.2 (Kotlin 2.5.0).
+- Admin command: the permission check uses `Permissions.COMMANDS_GAMEMASTER` (`Commands.LEVEL_GAMEMASTERS` was removed in 26.4) and the player
+  argument is created reflectively (`EntityArgument.player()` changed its return type in 26.4, so a direct call from a 26.3 build throws
+  `NoSuchMethodError` there). Behaviour on 26.1.2–26.3 is unchanged.
+
 ### Added
 - `release.yml` also runs hourly and releases only when `main` differs from the last published release in `src/**`, `build.gradle` or
   `gradle.properties` (a failed or interrupted release retries by itself; an idle hour releases nothing). Manual dispatch always releases.

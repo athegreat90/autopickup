@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A NeoForge mod for Minecraft (`autopickupmod` / "Auto Pickup Mod") that puts items into a player's inventory
 server-side. Three modes: MAGNET (scan nearby item entities), DIRECT (move drops caused by a player before they
 spawn) and HYBRID (both), plus experience/Mending support, filters, drop protection and a `/autopickup` opt-out.
-Targets Minecraft 26.1.2–26.3 / NeoForge 26.1.2.109–26.3.0.83 (built against 26.3), Java 25. Written in Kotlin, loaded
+Targets Minecraft 26.1.2–26.4 / NeoForge 26.1.2.109–26.4.0.33-beta (built against 26.3), Java 25. Written in Kotlin, loaded
 via the [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) (KLF) language adapter (`modLoader="klf"`).
 Distributed only through GitHub Releases.
 

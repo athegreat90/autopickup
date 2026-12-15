@@ -11,14 +11,15 @@ requires [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) on the s
 
 | Component | Version              |
 |-----------|-----------------------|
-| Minecraft | 26.1.2–26.3           |
-| NeoForge  | 26.1.2.109–26.3.0.83  |
+| Minecraft | 26.1.2–26.4           |
+| NeoForge  | 26.1.2.109–26.4.0.33-beta |
 | Java      | 25                    |
 
 ## Installation
 
 1. Download the jar from [GitHub Releases](https://github.com/athegreat90/autopickup/releases) or build it (see below).
-2. Install [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) in the same `mods/` folder (required).
+2. Install [KotlinLangForge](https://github.com/btwonion/KotlinLangForge) in the same `mods/` folder (required). On Minecraft 26.4 use
+   KotlinLangForge 2.20.2 or newer: 2.14.1 stops the server at startup with "supports Minecraft … 26.3, but Minecraft 26.4 is running".
 3. Place the jar in your server's `mods/` folder.
 4. Start the server. The config file is generated on first launch.
 
@@ -80,7 +81,11 @@ To roll back, install the 3.1.1 jar from GitHub Releases; the extra keys in the 
 
 ### Compatibility and known limits
 
-- Built against Minecraft 26.3 / NeoForge 26.3.0.83 and declared for 26.1.2 to 26.3 (NeoForge 26.1.2.109 or newer).
+- Built against Minecraft 26.3 / NeoForge 26.3.0.83 and declared for 26.1.2 to 26.4 (NeoForge 26.1.2.109 or newer).
+  Minecraft 26.4 was tested only on NeoForge 26.4.0.33-beta (NeoForge had published beta builds only when this was written): clean boot with
+  KotlinLangForge 2.20.2, a static check that every Minecraft/NeoForge member the jar uses exists there (135 references, 0 missing), the
+  same real-client smoke test as below (5 of 5 checks) and the `/autopickup admin player` command from the console. Minecraft 26.4.1 and
+  later NeoForge 26.4 builds are not covered.
   Gameplay was tested on 26.3 in depth. On 26.1.2 (NeoForge 26.1.2.109, the declared floor) and 26.2 (NeoForge 26.2.0.95) the
   unchanged 26.3-built 4.0.0 jar was also run on a real dedicated server with a real client of that version and passed a smoke
   test in HYBRID mode (block drop and mob loot straight into the inventory, a loose item pulled in, a blacklisted item left alone,
