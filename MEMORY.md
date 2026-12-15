@@ -328,3 +328,13 @@ the per-slice approach to inserting items); the sections above were brought up t
   `build.gradle` or `gradle.properties`, so docs and workflow-only merges do not start a release (I had said otherwise once, wrongly).
   Gotchas: `workflow_run` workflows run main's copy of the file, so a PR cannot test its own change to them; Git Bash rewrites a lone `/`
   inside quoted strings unless `MSYS_NO_PATHCONV=1` is set; `gh run list --branch` does not list `workflow_run` runs under the PR branch.
+- Sonar quality gate failed on `new_coverage` = 73.0% (threshold 80%); the other conditions (duplication, violations) were OK. History of the
+  failure chain: artifact path (PR 16) -> Tailscale 403 (owner fixed the trust credential) -> SonarQube 26.12 `DB_MIGRATION_NEEDED` 404 (owner
+  ran the migration) -> coverage gate. The API token can read `qualitygates/project_status` but not `measures/component_tree`
+  ("Insufficient privileges"), so the uncovered lines come from the local JaCoCo XML instead. Sonar's formula is (covered lines + covered
+  branches) / (lines + branches). The weakest files were the newest code: `AutoPickupCommand.kt` 75% (admin subtree) and
+  `ServerAutoPickupMod.kt` 73%. Fix on `test/cover-new-code`: `ServerAutoPickupMod.pick` (testable choice of LOCAL/COMMON) and tests that drive
+  `/autopickup admin player ...` through the real dispatcher with a mocked `MinecraftServer`/`PlayerList` (`EntityArgument.player()` resolves a plain
+  name via `getPlayerByName`) and `PermissionSet.NO_PERMISSIONS/ALL_PERMISSIONS`. Local result: AutoPickupCommand 94%, ServerAutoPickupMod 87%,
+  total 88.8% -> 92.0%. Not provable locally: Sonar's own new-code number, which only the next CI analysis gives. `ConfigEvents.onConfigReloading`
+  stays uncovered on purpose (`ModConfig` is final and cannot be mocked here).

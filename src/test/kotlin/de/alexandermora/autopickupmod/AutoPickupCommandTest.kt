@@ -4,7 +4,9 @@ import com.mojang.brigadier.CommandDispatcher
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
+import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.players.PlayerList
 import net.minecraft.server.permissions.PermissionSet
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -127,5 +129,82 @@ class AutoPickupCommandTest {
 
         AutoPickupCommand.adminSet(source, target, true)
         assertTrue(PlayerPreferences.current.isEnabled(other))
+    }
+
+    private fun sentContents(): TranslatableContents {
+        @Suppress("UNCHECKED_CAST")
+        val captor = ArgumentCaptor.forClass(Supplier::class.java) as ArgumentCaptor<Supplier<Component>>
+        verify(source).sendSuccess(captor.capture(), org.mockito.ArgumentMatchers.eq(false))
+        return captor.value.get().contents as TranslatableContents
+    }
+
+    /** Wires a real command parse for `/autopickup admin player <name> ...`: the name resolves through the server's player list. */
+    private fun adminTarget(name: String): UUID {
+        val target = mock(ServerPlayer::class.java)
+        val id = UUID.randomUUID()
+        `when`(target.uuid).thenReturn(id)
+        `when`(target.name).thenReturn(Component.literal(name))
+        val playerList = mock(PlayerList::class.java)
+        `when`(playerList.getPlayerByName(name)).thenReturn(target)
+        val server = mock(MinecraftServer::class.java)
+        `when`(server.playerList).thenReturn(playerList)
+        `when`(source.server).thenReturn(server)
+        `when`(source.permissions()).thenReturn(PermissionSet.ALL_PERMISSIONS)
+        return id
+    }
+
+    @Test
+    fun `admin player off and on go through the command and change only that player`() {
+        val id = adminTarget("Steve")
+
+        assertEquals(1, dispatcher.execute("autopickup admin player Steve off", source))
+        assertFalse(PlayerPreferences.current.isEnabled(id))
+        assertTrue(PlayerPreferences.current.isEnabled(uuid))
+
+        assertEquals(1, dispatcher.execute("autopickup admin player Steve on", source))
+        assertTrue(PlayerPreferences.current.isEnabled(id))
+    }
+
+    @Test
+    fun `admin player status reports the effective state, the player's own choice and the toggle flag`() {
+        val id = adminTarget("Steve")
+        PlayerPreferences.current.setEnabled(id, false)
+
+        assertEquals(1, dispatcher.execute("autopickup admin player Steve status", source))
+
+        val contents = sentContents()
+        assertEquals("autopickupmod.command.admin.status", contents.key)
+        assertEquals("Auto pickup for %s is off (own choice: off, players may toggle: true).", contents.fallback)
+    }
+
+    @Test
+    fun `admin player status says on while the master switch is on and the player did not opt out`() {
+        adminTarget("Steve")
+
+        dispatcher.execute("autopickup admin player Steve status", source)
+
+        val fallback = sentContents().fallback
+        assertEquals("Auto pickup for %s is on (own choice: on, players may toggle: true).", fallback)
+    }
+
+    @Test
+    fun `admin player with an unknown name fails to parse and changes nothing`() {
+        adminTarget("Steve")
+        val server = source.server
+        `when`(server.playerList.getPlayerByName("Nobody")).thenReturn(null)
+
+        org.junit.jupiter.api.Assertions.assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException::class.java) {
+            dispatcher.execute("autopickup admin player Nobody off", source)
+        }
+    }
+
+    @Test
+    fun `a source without permission cannot run the admin subtree at all`() {
+        adminTarget("Steve")
+        `when`(source.permissions()).thenReturn(PermissionSet.NO_PERMISSIONS)
+
+        org.junit.jupiter.api.Assertions.assertThrows(com.mojang.brigadier.exceptions.CommandSyntaxException::class.java) {
+            dispatcher.execute("autopickup admin player Steve off", source)
+        }
     }
 }
