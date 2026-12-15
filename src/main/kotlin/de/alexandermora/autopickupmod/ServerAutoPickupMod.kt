@@ -20,7 +20,7 @@ class ServerAutoPickupMod(modBus: IEventBus, modContainer: ModContainer) {
         /**
          * The config type loaded on both sides from the global config folder and never synced to clients
          * (COMMON before FML 12, LOCAL since). Chosen by name: the enum order is not a contract, and SYNCED would push
-         * the config to clients that do not have this server-side mod.
+         * the config to clients that do not have this server-side mod. Null only if a future FML renames both.
          */
         fun configType(): Type? = Type.entries.firstOrNull { it.name == "LOCAL" || it.name == "COMMON" }
     }
