@@ -16,6 +16,13 @@ class ServerAutoPickupMod(modBus: IEventBus, modContainer: ModContainer) {
     companion object {
         const val MODID = "autopickupmod"
         val LOGGER: Logger = LoggerFactory.getLogger(MODID)
+
+        /**
+         * The config type loaded on both sides from the global config folder and never synced to clients
+         * (COMMON before FML 12, LOCAL since). Chosen by name: the enum order is not a contract, and SYNCED would push
+         * the config to clients that do not have this server-side mod.
+         */
+        fun configType(): Type? = Type.entries.firstOrNull { it.name == "LOCAL" || it.name == "COMMON" }
     }
 
     init {
@@ -24,11 +31,9 @@ class ServerAutoPickupMod(modBus: IEventBus, modContainer: ModContainer) {
         runCatching { Files.createDirectories(folder) }
             .onFailure { e -> LOGGER.warn("Could not create config folder: {}", folder, e) }
 
-        // Register server config. In NeoForge 26.3+, Type enum was refactored.
-        // Using values()[0] which corresponds to the default server config type.
-        val serverConfigType = Type.entries.firstOrNull()
-        if (serverConfigType != null) {
-            modContainer.registerConfig(serverConfigType, ModConfig.SPEC, "autopickup/autopickup-server.toml")
+        val configType = configType()
+        if (configType != null) {
+            modContainer.registerConfig(configType, ModConfig.SPEC, "autopickup/autopickup-server.toml")
         } else {
             LOGGER.error("Failed to find appropriate config type for registration")
         }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 
@@ -26,6 +27,42 @@ class BlacklistHelperTest {
     @AfterEach
     fun resetCache() {
         ModConfig.cacheBlacklist = setOf()
+        ModConfig.cacheWhitelist = setOf()
+    }
+
+    // --- whitelist ---
+
+    @Test
+    fun `isAllowed with empty whitelist allows everything except the blacklist`() {
+        ModConfig.cacheWhitelist = setOf()
+        ModConfig.cacheBlacklist = setOf(Items.DIRT)
+
+        assertTrue(BlacklistHelper.isAllowed(stackOf(Items.STONE)))
+        assertFalse(BlacklistHelper.isAllowed(stackOf(Items.DIRT)))
+    }
+
+    @Test
+    fun `isAllowed with whitelist only allows listed items and the blacklist still wins`() {
+        ModConfig.cacheWhitelist = setOf(Items.STONE, Items.DIRT)
+        ModConfig.cacheBlacklist = setOf(Items.DIRT)
+
+        assertTrue(BlacklistHelper.isAllowed(stackOf(Items.STONE)))
+        assertFalse(BlacklistHelper.isAllowed(stackOf(Items.DIRT)))
+        assertFalse(BlacklistHelper.isAllowed(stackOf(Items.SAND)))
+    }
+
+    @Test
+    fun `rebuildWhitelistFromList skips unknown and malformed ids`() {
+        BlacklistHelper.rebuildWhitelistFromList(listOf("minecraft:stone", "minecraft:nope", "not an id", null, " "))
+
+        assertEquals(setOf(Items.STONE), ModConfig.cacheWhitelist)
+    }
+
+    private fun stackOf(item: net.minecraft.world.item.Item): ItemStack {
+        val stack = org.mockito.Mockito.mock(ItemStack::class.java)
+        org.mockito.Mockito.`when`(stack.isEmpty).thenReturn(false)
+        org.mockito.Mockito.`when`(stack.item).thenReturn(item)
+        return stack
     }
 
     // --- isBlacklisted ---

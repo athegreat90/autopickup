@@ -21,7 +21,17 @@ object ConfigEvents {
             return
         }
 
+        ModConfig.cachedEnabled = ModConfig.ENABLED.get()
+        ModConfig.cachedAllowPlayerToggle = ModConfig.ALLOW_PLAYER_TOGGLE.get()
+        ModConfig.cachedMode = ModConfig.MODE.get()
         ModConfig.cachedPickupRange = ModConfig.PICKUP_RANGE.get()
+        ModConfig.cachedScanInterval = ModConfig.SCAN_INTERVAL_TICKS.get()
+        ModConfig.cachedMaxItemsPerScan = ModConfig.MAX_ITEMS_PER_SCAN.get()
+        ModConfig.cachedRequireLineOfSight = ModConfig.REQUIRE_LINE_OF_SIGHT.get()
+        ModConfig.cachedProtectionTicks = ModConfig.PLAYER_DROP_PROTECTION_TICKS.get()
+        ModConfig.cachedMagnetExperience = ModConfig.MAGNET_EXPERIENCE_ORBS.get()
+        ModConfig.cachedDirectBlockExperience = ModConfig.DIRECT_BLOCK_EXPERIENCE.get()
+        ModConfig.cachedDirectMobExperience = ModConfig.DIRECT_MOB_EXPERIENCE.get()
         BlacklistHelper.rebuildCache()
 
         ServerAutoPickupMod.LOGGER.info("Pickup range {}: {} and blacklist: OK", action, ModConfig.cachedPickupRange)

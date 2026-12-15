@@ -9,7 +9,8 @@ displayName="${mod_name}"
 iconFile="icon.png"
 authors="Alvaro Alexander Agudelo Mora"
 description='''
-Server-side automatic item pickup with a configurable range and item blacklist.
+Server-side automatic item pickup with magnet, direct and hybrid collection modes, experience and Mending support,
+item filters and a per-player opt-out command.
 '''
 
 [[dependencies.${mod_id}]]
