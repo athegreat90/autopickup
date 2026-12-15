@@ -5,6 +5,7 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.permissions.PermissionSet
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -100,5 +101,31 @@ class AutoPickupCommandTest {
         assertEquals("autopickupmod.command.locked", key)
         assertEquals("The server does not allow changing auto pickup.", text)
         assertTrue(PlayerPreferences.current.isEnabled(uuid))
+    }
+
+    @Test
+    fun `the admin subtree is hidden from players without game master permission`() {
+        val admin = dispatcher.root.getChild("autopickup").getChild("admin")
+
+        `when`(source.permissions()).thenReturn(PermissionSet.NO_PERMISSIONS)
+        assertFalse(admin.canUse(source))
+        `when`(source.permissions()).thenReturn(PermissionSet.ALL_PERMISSIONS)
+        assertTrue(admin.canUse(source))
+    }
+
+    @Test
+    fun `admin set stores only the target's choice and leaves other players alone`() {
+        ModConfig.cachedAllowPlayerToggle = false
+        val target = mock(ServerPlayer::class.java)
+        val other = UUID.randomUUID()
+        `when`(target.uuid).thenReturn(other)
+        `when`(target.name).thenReturn(Component.literal("Steve"))
+
+        assertEquals(1, AutoPickupCommand.adminSet(source, target, false))
+        assertFalse(PlayerPreferences.current.isEnabled(other))
+        assertTrue(PlayerPreferences.current.isEnabled(uuid))
+
+        AutoPickupCommand.adminSet(source, target, true)
+        assertTrue(PlayerPreferences.current.isEnabled(other))
     }
 }

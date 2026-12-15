@@ -47,8 +47,10 @@ restart is not needed.
 
 Any player can use `/autopickup` (shows the status), `/autopickup on`, `off`, `toggle` and `status`. The choice is
 stored per player UUID in the world data and survives restarts. Messages work for clients without the mod.
-There are no admin commands: edit the config file (it reloads automatically) to change server-wide behaviour, and
-set `allow_player_toggle = false` to forbid opting out. Per-player overrides by an admin are not implemented.
+Game masters (permission level 2) can also use `/autopickup admin player <player> on|off|status` to set or read the
+choice of an online player. While `allow_player_toggle = false` every stored choice is ignored, an admin's too, and
+everyone follows the server; `status` shows that flag. Server-wide behaviour is changed in the config file (it reloads
+automatically).
 
 ### Modes and limits
 
@@ -91,7 +93,7 @@ To roll back, install the 3.1.1 jar from GitHub Releases; the extra keys in the 
 - MAGNET cannot tell where an item came from, so it can take output from automated farms inside the pickup range.
   DIRECT leaves unattributed drops (dispensers, pistons, fire) alone. HYBRID inherits MAGNET's caveat.
 - DIRECT does not play the item "fly to the player" animation, because the drop does not exist in the world yet.
-- Admin overrides per player and `/autopickup mode|range|xp` are not implemented; use the config file.
+- `/autopickup mode|range|xp` and admin overrides for offline players are not implemented; use the config file.
 
 ### Performance
 

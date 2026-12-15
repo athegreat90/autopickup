@@ -301,3 +301,13 @@ the per-slice approach to inserting items); the sections above were brought up t
   with `white-list=true`; `whitelist add` in offline mode resolved a real Mojang account, so turn the whitelist off instead.
   (4) A second client in a fresh game dir needs the first client's `options.txt` copied or it stalls at resource load. Not covered:
   more than two players, 26.1.2/26.2 multiplayer, latency/packet loss.
+- Admin commands (owner said yes to admin commands at all; scope chosen by me, smallest useful): `/autopickup admin player <player> on|off|status`,
+  game master (`Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)`, the 26.x PermissionCheck API), online players only (`EntityArgument.player()`),
+  reuses `PlayerPreferences`. Deliberately NOT built: mode/range/xp at runtime (needs writing the config file from a command), offline
+  players, "force on" overriding a player's choice beyond the stored flag. Behaviour to know: with `allow_player_toggle=false` the stored choices
+  are ignored by design (`isEnabledFor`), so an admin override only matters while players may toggle; `status` prints that flag. Verified:
+  unit tests (permission gating via `canUse`, set affects only the target), link check 132 refs 0 missing on 26.1.2/26.2/26.3, and a real
+  server: console parse/set/status/unknown player, effect on the player's own `/autopickup status`, and a de-opped Dev typing the command in
+  the client got "Incorrect argument for command" at `admin` with state unchanged (screenshot `.qa/evidence/screenshots/AP-ADMIN/denied2.png`).
+  Gotcha: `execute as <player> run ...` from the console keeps the console's permissions, so it cannot test denial. Not verified:
+  the admin subtree running on a 26.1.2/26.2 server (only the link check).
