@@ -22,7 +22,11 @@ class ServerAutoPickupMod(modBus: IEventBus, modContainer: ModContainer) {
          * (COMMON before FML 12, LOCAL since). Chosen by name: the enum order is not a contract, and SYNCED would push
          * the config to clients that do not have this server-side mod.
          */
-        fun configType(): Type? = Type.entries.firstOrNull { it.name == "LOCAL" || it.name == "COMMON" }
+        fun configType(): Type? = pick(Type.entries, Type::name)
+
+        /** Picks the first entry named LOCAL or COMMON; split out so the choice can be tested with any enum order. */
+        internal fun <T> pick(entries: Iterable<T>, name: (T) -> String): T? =
+            entries.firstOrNull { name(it) == "LOCAL" || name(it) == "COMMON" }
     }
 
     init {
